@@ -1,10 +1,14 @@
-import os, json, re, smtplib, urllib.request
+import os
+import json
+import re
+import smtplib
+import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from email.mime.text import MIMEText
 
 STATE_PATH = "state/state.json"
 
-# تعريف 22 وكيلاً بصلاحياتهم وأدوارهم
 AGENTS = {
     1: {"name": "باحث سوق الرعب", "team": "horror", "approve": False},
     2: {"name": "كاتب قصص الرعب", "team": "horror", "approve": False},
@@ -30,67 +34,149 @@ AGENTS = {
     22: {"name": "المدير العام", "team": "executive", "approve": True},
 }
 
-# مهام متجددة لكل المشاريع
 TASKS = [
-    {"id": "horror_01", "team": "horror", "producer": 2, "reviewers": [3, 9, 19],
-     "brief": "اقترح فكرة قصة رعب أصلية قصيرة بالعربية مع العنوان والهوك وملخص السيناريو."},
-    {"id": "kids_01", "team": "kids", "producer": 5, "reviewers": [6, 9, 19],
-     "brief": "اقترح فكرة حلقة أطفال تعليمية أصلية بالعربية مع الشخصيات والهدف التعليمي."},
-    {"id": "songs_01", "team": "songs", "producer": 7, "reviewers": [9, 3, 19],
-     "brief": "اقترح فكرة أغنية أطفال أصلية بالعربية مع الكلمات واللحن المقترح لـ Suno."},
-    {"id": "kdp_01", "team": "kdp", "producer": 14, "reviewers": [15, 3, 19],
-     "brief": "اقترح فكرة كتاب أصلي لـ Amazon KDP مع العنوان والوصف والكلمات المفتاحية."},
-    {"id": "marketing_01", "team": "marketing", "producer": 16, "reviewers": [18, 19, 21],
-     "brief": "اقترح خطة SEO عضوية أصلية لمحتوى يوتيوب بدون أي وسائل وهمية."},
+    {
+        "id": "horror_01",
+        "team": "horror",
+        "producer": 2,
+        "reviewers": [3, 9, 19],
+        "brief": "اقترح فكرة قصة رعب أصلية قصيرة بالعربية مع العنوان والهوك وملخص السيناريو."
+    },
+    {
+        "id": "kids_01",
+        "team": "kids",
+        "producer": 5,
+        "reviewers": [6, 9, 19],
+        "brief": "اقترح فكرة حلقة أطفال تعليمية أصلية بالعربية مع الشخصيات والهدف التعليمي."
+    },
+    {
+        "id": "songs_01",
+        "team": "songs",
+        "producer": 7,
+        "reviewers": [9, 3, 19],
+        "brief": "اقترح فكرة أغنية أطفال أصلية بالعربية مع الكلمات واللحن المقترح لـ Suno."
+    },
+    {
+        "id": "kdp_01",
+        "team": "kdp",
+        "producer": 14,
+        "reviewers": [15, 3, 19],
+        "brief": "اقترح فكرة كتاب أصلي لـ Amazon KDP مع العنوان والوصف والكلمات المفتاحية."
+    },
+    {
+        "id": "marketing_01",
+        "team": "marketing",
+        "producer": 16,
+        "reviewers": [18, 19, 21],
+        "brief": "اقترح خطة SEO عضوية أصلية لمحتوى يوتيوب بدون أي وسائل وهمية."
+    },
 ]
+
+GEMINI_MODELS = [
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-flash-latest",
+]
+
+GROQ_MODELS = [
+    "llama-3.1-8b-instant",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+]
+
 
 def load_state():
     if os.path.exists(STATE_PATH):
-        with open(STATE_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"next_index": 0, "history": [], "agent_scores": {str(i): 100 for i in AGENTS}}
+        try:
+            with open(STATE_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {
+        "next_index": 0,
+        "history": [],
+        "agent_scores": {str(i): 100 for i in AGENTS}
+    }
+
 
 def save_state(state):
     os.makedirs("state", exist_ok=True)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
 
+
+def post_json(url, payload, headers, timeout=45):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def call_gemini(prompt):
-    key = os.environ["GEMINI_API_KEY"]
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}"
-    data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers={
-        "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (AgentSystem/2.0)"
-    })
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        return json.loads(resp.read().decode("utf-8"))["candidates"][0]["content"]["parts"][0]["text"]
+    key = os.environ["GEMINI_API_KEY"].strip()
+    last_error = None
+    for model in GEMINI_MODELS:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.6}
+            }
+            headers = {
+                "Content-Type": "application/json",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/3.0)"
+            }
+            res = post_json(url, payload, headers, timeout=45)
+            text = res["candidates"][0]["content"]["parts"][0]["text"]
+            if text and text.strip():
+                print(f"Gemini OK ({model})")
+                return text
+        except Exception as e:
+            print(f"Gemini failed ({model}): {e}")
+            last_error = e
+    raise RuntimeError(f"All Gemini models failed: {last_error}")
+
 
 def call_groq(prompt):
-    key = os.environ["GROQ_API_KEY"]
-    url = "https://api.groq.com/openai/v1/chat/completions"
-    payload = {
-        "model": "llama-3.3-70b-versatile",
-        "messages": [{"role": "user", "content": prompt}]
-    }
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers={
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {key}",
-        "User-Agent": "Mozilla/5.0 (AgentSystem/2.0)"
-    })
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    key = os.environ["GROQ_API_KEY"].strip()
+    last_error = None
+    for model in GROQ_MODELS:
+        try:
+            url = "https://api.groq.com/openai/v1/chat/completions"
+            payload = {
+                "model": model,
+                "temperature": 0.6,
+                "messages": [{"role": "user", "content": prompt}]
+            }
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {key}",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/3.0)"
+            }
+            res = post_json(url, payload, headers, timeout=45)
+            text = res["choices"][0]["message"]["content"]
+            if text and text.strip():
+                print(f"Groq OK ({model})")
+                return text
+        except Exception as e:
+            print(f"Groq failed ({model}): {e}")
+            last_error = e
+    raise RuntimeError(f"All Groq models failed: {last_error}")
+
 
 def ask_llm(prompt):
     try:
         return call_gemini(prompt)
     except Exception as e:
-        print("Gemini fallback to Groq:", e)
-        return call_groq(prompt)
+        print("Switching to Groq:", e)
+    return call_groq(prompt)
+
 
 def extract_json(text):
-    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if not text:
+        return None
+    cleaned = re.sub(r"```json|```", "", text, flags=re.IGNORECASE).strip()
+    match = re.search(r"\{.*\}", cleaned, re.DOTALL)
     if not match:
         return None
     try:
@@ -98,112 +184,141 @@ def extract_json(text):
     except Exception:
         return None
 
+
 def run_cycle():
     state = load_state()
     task = TASKS[state["next_index"] % len(TASKS)]
     producer_id = task["producer"]
     reviewers = task["reviewers"]
 
-    # 1. إنتاج العمل بواسطة الوكيل المكلف
+    # 1. إنتاج المسودة
     prod_prompt = (
         f"أنت الوكيل {producer_id} ({AGENTS[producer_id]['name']}). "
         f"المطلوب: {task['brief']} "
-        "أخرج النتيجة بالعربية، أصلية 100%، مع تحديد هل تحتاج إفصاح ذكاء اصطناعي (نعم/لا)."
+        "اكتب النتيجة بالعربية، بأسلوب احترافي وأصلي 100%، ووضح هل تحتاج إفصاح ذكاء اصطناعي (نعم/لا)."
     )
     draft = ask_llm(prod_prompt)
 
     # 2. تصويت 3/3 مستقل
-    votes = []
-    roles = [
-        "قيّم الجودة والاحترافية والجاذبية.",
-        "قيّم الأصالة والملاءمة للجمهور وسلامة المحتوى.",
-        "قيّم الامتثال لسياسات المنصات والملكية الفكرية والإفصاح."
+    reviewer_focus = [
+        "قيّم الجودة الفنية والجاذبية والاحترافية.",
+        "قيّم الأصالة وعدم التشابه مع أعمال محمية والملاءمة للجمهور.",
+        "قيّم الامتثال لسياسات المنصات (YouTube/KDP/DistroKid) والإفصاح والملكية الفكرية."
     ]
+
+    votes = []
     for idx, rev_id in enumerate(reviewers):
+        focus = reviewer_focus[idx % len(reviewer_focus)]
         rev_prompt = (
-            f"أنت الوكيل {rev_id} ({AGENTS[rev_id]['name']})، مراجع مستقل. {roles[idx % 3]}\n"
-            f"المهمة: {task['brief']}\n"
-            f"المقترح:\n{draft}\n\n"
-            "أجب حصراً بصيغة JSON صالحة: "
-            '{"score": 0-100, "pass": true/false, "reason": "سبب مختصر"}'
+            f"أنت الوكيل المراجع المستقل {rev_id} ({AGENTS[rev_id]['name']}).\n"
+            f"مهمتك: {focus}\n"
+            f"المهمة الأصلية: {task['brief']}\n"
+            f"العمل المقترح:\n{draft}\n\n"
+            "أجب حصراً بصيغة JSON صالحة فقط بلا أي كلام إضافي:\n"
+            '{"score": 0-100, "pass": true, "reason": "سبب مختصر"}'
         )
         raw = ask_llm(rev_prompt)
         parsed = extract_json(raw)
-        if not parsed or "score" not in parsed:
-            parsed = {"score": 0, "pass": False, "reason": "فشل التحقق الآلي من صيغة التقييم"}
-        # قاعدة صارمة: النجاح يتطلب pass=true و score>=80
-        passed = bool(parsed.get("pass")) and int(parsed.get("score", 0)) >= 80
+
+        if not parsed:
+            parsed = {"score": 0, "pass": False, "reason": "فشل تحليل JSON من المراجع"}
+
+        try:
+            score = int(parsed.get("score", 0))
+        except Exception:
+            score = 0
+
+        passed = bool(parsed.get("pass", False)) and score >= 80
+        reason = str(parsed.get("reason", "")).strip()[:200]
+
         votes.append({
             "agent_id": rev_id,
-            "score": int(parsed.get("score", 0)),
+            "score": score,
             "pass": passed,
-            "reason": str(parsed.get("reason", ""))[:200]
+            "reason": reason or "لا يوجد سبب"
         })
 
     approvals = sum(1 for v in votes if v["pass"])
     approved = (approvals == 3)
 
-    # 3. تدقيق مستقل (Agent 21) ضد الموافقة الشكلية
+    # 3. تدقيق المدقق المستقل Agent 21
     scores_only = [v["score"] for v in votes]
-    rubber_stamp_flag = len(set(scores_only)) == 1 and len(set(v["reason"] for v in votes)) == 1
-    audit_note = "موافقة مستقلة طبيعية" if not rubber_stamp_flag else "تنبيه: تشابه غير طبيعي في التقييمات"
+    reasons_only = [v["reason"] for v in votes]
+    if len(set(scores_only)) == 1 and len(set(reasons_only)) == 1:
+        audit_note = "تنبيه: تشابه غير طبيعي في التقييمات (احتمال موافقة شكلية)"
+    else:
+        audit_note = "تقييمات مستقلة طبيعية"
 
-    # 4. تحديث الذاكرة
+    # 4. حفظ الذاكرة الدائمة
     record = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "task_id": task["id"],
         "team": task["team"],
         "producer_id": producer_id,
-        "draft_preview": draft[:400],
+        "draft_preview": draft[:500],
         "votes": votes,
         "approvals": approvals,
         "status": "APPROVED_3_OF_3" if approved else "REJECTED_NEEDS_REVISION",
         "audit_note": audit_note
     }
+
     state["history"].append(record)
     state["next_index"] += 1
-
-    # تحديث تقييمات الوكلاء
     for v in votes:
-        aid = str(v["agent_id"])
-        state["agent_scores"][aid] = v["score"]
+        state["agent_scores"][str(v["agent_id"])] = v["score"]
 
     save_state(state)
 
-    # 5. بناء التقرير اليومي (بلا اختلاق أرقام)
+    # 5. بناء التقرير اليومي
     lines = [
         "📊 تقرير المدير العام (Agent 22)",
         f"🕒 الوقت: {record['timestamp_utc']}",
-        f"📌 المهمة المنفذة: {task['id']} — الفريق: {task['team']}",
+        f"📌 المهمة: {task['id']} — الفريق: {task['team']}",
         f"✍️ الوكيل المنتج: {producer_id} ({AGENTS[producer_id]['name']})",
         "",
         "🗳️ نتيجة التصويت الثلاثي المستقل:",
     ]
+
     for v in votes:
-        status_ar = "موافق ✅" if v["pass"] else "رافض ❌"
-        lines.append(f"- الوكيل {v['agent_id']} ({AGENTS[v['agent_id']]['name']}): {v['score']}/100 — {status_ar} | {v['reason']}")
+        st = "موافق ✅" if v["pass"] else "رافض ❌"
+        lines.append(
+            f"- الوكيل {v['agent_id']} ({AGENTS[v['agent_id']]['name']}): "
+            f"{v['score']}/100 — {st} | {v['reason']}"
+        )
+
     lines += [
-        f"⚖️ القرار النهائي: {approvals}/3 — {'معتمد للنشر/التجهيز ✅' if approved else 'مرفوض وإعادة للتصحيح ❌'}",
+        "",
+        f"⚖️ القرار النهائي: {approvals}/3 — "
+        f"{'معتمد ✅' if approved else 'مرفوض وإعادة للتصحيح ❌'}",
         f"🔍 تدقيق Agent 21: {audit_note}",
         "",
-        "📈 الإحصائيات والأرباح الفعلية: غير متاح حالياً (بانتظار ربط YouTube/KDP/DistroKid APIs).",
-        "💸 مصاريف إضافية: 0 درهم.",
+        "📈 الإحصائيات والأرباح الفعلية: غير متاح حالياً (بانتظار ربط الحسابات الرسمية).",
+        "💸 المصاريف الإضافية: 0 درهم.",
         "",
         "🔎 مقتطف من العمل المنتج:",
-        draft[:600]
+        draft[:700]
     ]
+
     body = "\n".join(lines)
 
-    sender = os.environ["GMAIL_USER"]
-    password = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "")
+    # 6. إرسال الإيميل
+    sender = os.environ["GMAIL_USER"].strip()
+    password = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
+
     msg = MIMEText(body, "plain", "utf-8")
     msg["From"] = sender
     msg["To"] = sender
-    msg["Subject"] = f"📊 تقرير Agent 22 — {task['id']} ({'3/3' if approved else f'{approvals}/3'})"
+    msg["Subject"] = (
+        f"📊 تقرير Agent 22 — {task['id']} "
+        f"({'3/3' if approved else str(approvals) + '/3'})"
+    )
+
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as server:
         server.login(sender, password)
         server.sendmail(sender, sender, msg.as_string())
+
     print("CYCLE COMPLETED:", record["status"])
+
 
 if __name__ == "__main__":
     run_cycle()
