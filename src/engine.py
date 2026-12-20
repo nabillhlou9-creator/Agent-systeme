@@ -94,10 +94,7 @@ TASKS = [
     },
 ]
 
-GROQ_MODELS = [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-]
+GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 GEMINI_MODELS = ["gemini-flash-latest"]
 
 
@@ -138,7 +135,7 @@ def call_groq(prompt):
             headers = {
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {key}",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/6.0)",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/7.0)",
             }
             res = post_json(url, payload, headers, timeout=35)
             text = res["choices"][0]["message"]["content"]
@@ -163,7 +160,7 @@ def call_gemini(prompt):
             }
             headers = {
                 "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/6.0)",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/7.0)",
             }
             res = post_json(url, payload, headers, timeout=25)
             text = res["candidates"][0]["content"]["parts"][0]["text"]
@@ -185,7 +182,6 @@ def ask_llm(prompt):
 
 
 def fetch_web_context(query):
-    # أداة بحث مجانية بلا مفتاح: Google News RSS ثم Wikipedia
     items = []
     try:
         url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=ar&gl=MA&ceid=MA:ar"
@@ -231,52 +227,137 @@ def build_signature(text):
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
 
 
+def generate_docx(text, out_path, title):
+    try:
+        from docx import Document
+        doc = Document()
+        doc.add_heading(title, level=1)
+        for para in text.split("\n"):
+            doc.add_paragraph(para)
+        doc.save(out_path)
+        return True
+    except Exception as e:
+        print("DOCX failed:", e)
+        return False
+
+
+def make_cover_image(title, team, out_path):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+
+        if team in ("songs", "distribution"):
+            size = (3000, 3000)
+            bg = (25, 35, 70)
+            fg = (255, 215, 0)
+        elif team == "kdp":
+            size = (1600, 2560)
+            bg = (250, 240, 220)
+            fg = (40, 40, 40)
+        else:
+            size = (1280, 720)
+            bg = (20, 20, 30)
+            fg = (255, 255, 255)
+
+        img = Image.new("RGB", size, bg)
+        draw = ImageDraw.Draw(img)
+
+        font_paths = [
+            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
+            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+        font_size = int(min(size) * 0.07)
+        font = ImageFont.load_default()
+        for fp in font_paths:
+            if os.path.exists(fp):
+                try:
+                    font = ImageFont.truetype(fp, font_size)
+                    break
+                except Exception:
+                    pass
+
+        try:
+            shaped = get_display(arabic_reshaper.reshape(title[:80]))
+        except Exception:
+            shaped = title[:80]
+
+        bbox = draw.textbbox((0, 0), shaped, font=font)
+        w = bbox[2] - bbox[0]
+        h = bbox[3] - bbox[1]
+        draw.text(((size[0] - w) / 2, (size[1] - h) / 2), shaped, fill=fg, font=font)
+        img.save(out_path)
+        return True
+    except Exception as e:
+        print("Cover failed:", e)
+        return False
+
+
 def build_package(task, draft):
     pkg_dir = os.path.join(OUTPUTS_DIR, task["id"])
     os.makedirs(pkg_dir, exist_ok=True)
+
     with open(os.path.join(pkg_dir, "content.md"), "w", encoding="utf-8") as f:
         f.write(draft)
 
-    # استخراج عنوان وSEO بطلب صغير (اختياري)
     seo_raw = ask_llm(
         f"من النص التالي، استخرج JSON فقط فيه: title, description, tags (list), keywords (list):\n\n{draft[:1500]}"
     )
     seo = extract_json(seo_raw) or {
         "title": task["id"],
         "description": task["brief"],
-        "tags": task["team"],
+        "tags": [task["team"]],
         "keywords": [task["team"]],
     }
+    save_json(os.path.join(pkg_dir, "seo_pack.json"), seo)
 
-    with open(os.path.join(pkg_dir, "seo_pack.json"), "w", encoding="utf-8") as f:
-        json.dump(seo, f, ensure_ascii=False, indent=2)
+    title = str(seo.get("title", task["id"]))[:80]
+    docx_ok = generate_docx(draft, os.path.join(pkg_dir, "manuscript.docx"), title)
+    if task["team"] in ("songs", "distribution"):
+        img_name = "cover_3000.png"
+    elif task["team"] == "kdp":
+        img_name = "cover_book.png"
+    else:
+        img_name = "thumbnail.png"
+    img_ok = make_cover_image(title, task["team"], os.path.join(pkg_dir, img_name))
 
     meta = {
         "task_id": task["id"],
         "team": task["team"],
+        "title": title,
         "approved_3_of_3": True,
         "upload_target": task["upload_target"],
         "manual_upload_required": True,
         "ai_disclosure_required": True,
+        "files": {
+            "content_md": "content.md",
+            "manuscript_docx": "manuscript.docx" if docx_ok else None,
+            "cover_image": img_name if img_ok else None,
+            "seo_pack": "seo_pack.json",
+        },
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
-    with open(os.path.join(pkg_dir, "metadata.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
+    save_json(os.path.join(pkg_dir, "metadata.json"), meta)
 
     if task["team"] == "songs":
         with open(os.path.join(pkg_dir, "suno_prompt.txt"), "w", encoding="utf-8") as f:
-            f.write("Style: Arabic kids pop, cheerful, C Major, 90 BPM, acoustic instruments\n")
+            f.write("Style: Arabic kids pop, cheerful, C Major, 90 BPM, acoustic\n")
             f.write("Lyrics:\n" + draft)
 
     with open(os.path.join(pkg_dir, "README_UPLOAD.md"), "w", encoding="utf-8") as f:
         f.write(
-            f"# حزمة الرفع اليدوي — {task['id']}\n\n"
+            f"# حزمة الرفع — {task['id']}\n\n"
+            f"- العنوان: {title}\n"
             f"- الوجهة: {task['upload_target']}\n"
-            "- الملفات: content.md + seo_pack.json + metadata.json\n"
-            "- يجب الإفصاح عن استخدام الذكاء الاصطناعي عند الرفع.\n"
-            "- بعد الرفع: سجل الرابط في state/published.json.\n"
+            f"- manuscript.docx: {'جاهز' if docx_ok else 'غير متوفر'}\n"
+            f"- cover: {img_name if img_ok else 'غير متوفر'}\n"
+            "- الإفصاح عن AI إلزامي.\n"
+            "- بعد الرفع سجل الرابط في state/published.json\n"
         )
-    return f"{pkg_dir}/content.md"
+
+    return f"{pkg_dir}/content.md", title, img_name if img_ok else None, docx_ok
 
 
 def run_cycle():
@@ -299,7 +380,6 @@ def run_cycle():
     reviewers = task["reviewers"]
     worked_ids = set()
 
-    # 1) بحث حقيقي من الويب (RSS/Wiki)
     web_titles = fetch_web_context(task["query"])
     web_note = "\n".join(f"- {t}" for t in web_titles) if web_titles else "لا توجد عناوين متاحة."
 
@@ -313,7 +393,6 @@ def run_cycle():
         )
         research_note = ask_llm(r_prompt)
 
-    # 2) إنتاج ومراجعة 3/3
     worked_ids.add(producer_id)
     attempt = 1
     max_attempts = 3
@@ -385,7 +464,6 @@ def run_cycle():
         )
         attempt += 1
 
-    # 3) تدقيق Agent 21
     worked_ids.add(21)
     rubber_stamp = (
         len(set(v["score"] for v in votes)) == 1
@@ -395,13 +473,14 @@ def run_cycle():
     if rubber_stamp:
         approved = False
 
-    # 4) حزمة الرفع
     pkg_rel = None
+    title_used = task["id"]
+    img_used = None
+    docx_ok = False
     if approved:
-        pkg_rel = build_package(task, draft)
+        pkg_rel, title_used, img_used, docx_ok = build_package(task, draft)
         state.setdefault("seen_signatures", []).append(build_signature(draft))
 
-    # 5) حفظ الذاكرة
     worked_ids.add(22)
     record = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -426,7 +505,6 @@ def run_cycle():
 
     save_json(STATE_PATH, state)
 
-    # 6) لوحة الـ 22
     external = {8, 11, 12, 15, 18}
     dash = []
     for aid in range(1, 23):
@@ -441,12 +519,11 @@ def run_cycle():
         sc = state["agent_scores"].get(str(aid), 100)
         dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
 
-    # 7) الإيميل
     lines = [
-        "📊 تقرير Agent 22 — النسخة v3 (بحث ويب + حزم نشر)",
+        "📊 تقرير Agent 22 — النسخة v4 (ملفات DOCX + صور جاهزة)",
         f"🕒 {record['timestamp_utc']}",
         f"📌 المهمة: {task['id']} ({task['team']}) | المحاولات: {attempt}",
-        f"🌐 عناوين ويب مستعملة فـ البحث: {len(web_titles)}",
+        f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
         "",
         "🗳️ التصويت الثلاثي:",
     ]
@@ -458,7 +535,9 @@ def run_cycle():
         "",
         f"⚖️ القرار: {approvals}/3 — {'معتمد ✅' if approved else 'مرفوض ❌'}",
         f"🔍 Agent 21: {audit_note}",
-        f"📦 حزمة النشر: {pkg_rel if pkg_rel else 'لا يوجد'}",
+        f"📦 الحزمة: {pkg_rel if pkg_rel else 'لا يوجد'}",
+        f"📄 DOCX: {'جاهز ✅' if docx_ok else 'غير متوفر'}",
+        f"🖼️ الصورة: {img_used if img_used else 'غير متوفرة'}",
         "",
         "🤖 لوحة الـ 22 وكيلاً:",
         *dash,
@@ -469,7 +548,7 @@ def run_cycle():
         f"🎯 المهمة القادمة: {TASKS[state['next_index'] % len(TASKS)]['id']}",
         "",
         "🔎 مقتطف:",
-        draft[:400],
+        draft[:350],
     ]
     body = "\n".join(lines)
 
@@ -478,12 +557,12 @@ def run_cycle():
     msg = MIMEText(body, "plain", "utf-8")
     msg["From"] = sender
     msg["To"] = sender
-    msg["Subject"] = f"📊 Agent 22 v3 — {task['id']} ({approvals}/3)"
+    msg["Subject"] = f"📊 Agent 22 v4 — {task['id']} ({approvals}/3)"
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as server:
         server.login(sender, password)
         server.sendmail(sender, sender, msg.as_string())
 
-    print("CYCLE COMPLETED v3")
+    print("CYCLE COMPLETED v4")
 
 
 if __name__ == "__main__":
