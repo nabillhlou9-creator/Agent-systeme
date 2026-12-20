@@ -29,9 +29,9 @@ jobs:
         run: python3 src/engine.py
 
       - name: Save Persistent Memory and Outputs
-  run: |
-    git config user.name "Agent-22-System"
-    git config user.email "actions@github.com"
-    git add state outputs 2>/dev/null || true
-    git diff --staged --quiet || git commit -m "memory+outputs: save agent cycle [skip ci]"
-    git push
+        run: |
+          git config user.name "Agent-22-System"
+          git config user.email "actions@github.com"
+          git add state outputs 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "memory+outputs: save agent cycle [skip ci]"
+          git push
