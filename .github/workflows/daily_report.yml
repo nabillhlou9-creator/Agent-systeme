@@ -5,69 +5,33 @@ on:
   schedule:
     - cron: '0 7 * * *'
 
+permissions:
+  contents: write
+
 jobs:
-  send-report:
+  run-agents:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Run Daily Report
+      - name: Run Multi-Agent Engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python3 src/engine.py
+
+      - name: Save Persistent Memory
         run: |
-          python3 << 'EOF'
-          import os, json, smtplib, urllib.request
-          from email.mime.text import MIMEText
-
-          def call_gemini(prompt):
-              key = os.environ["GEMINI_API_KEY"]
-              url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}"
-              data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-              req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-              # زدنا الوقت لـ 120 ثانية
-              with urllib.request.urlopen(req, timeout=120) as resp:
-                  return json.loads(resp.read().decode("utf-8"))["candidates"][0]["content"]["parts"][0]["text"]
-
-          def call_groq(prompt):
-              key = os.environ["GROQ_API_KEY"]
-              url = "https://api.groq.com/openai/v1/chat/completions"
-              payload = {"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}]}
-              data = json.dumps(payload).encode("utf-8")
-              # زدنا User-Agent باش Cloudflare ما يحظرناش
-              headers = {
-                  "Content-Type": "application/json",
-                  "Authorization": f"Bearer {key}",
-                  "User-Agent": "Mozilla/5.0 (AgentSystem/1.0)"
-              }
-              req = urllib.request.Request(url, data=data, headers=headers)
-              with urllib.request.urlopen(req, timeout=120) as resp:
-                  return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
-
-          prompt = "اكتب تقريراً يومياً تجريبياً قصيراً بالدارجة المغربية للمالك يوضح أن نظام الوكلاء جاهز للاختبار الأول، بلا اختلاق أرقام."
-          body = ""
-          try:
-              print("Trying Gemini...")
-              body = call_gemini(prompt)
-              print("Gemini succeeded!")
-          except Exception as e:
-              print("Gemini failed, falling back to Groq:", e)
-              body = call_groq(prompt)
-              print("Groq succeeded!")
-
-          sender = os.environ["GMAIL_USER"]
-          password = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "")
-          msg = MIMEText(body, "plain", "utf-8")
-          msg["From"] = sender
-          msg["To"] = sender
-          msg["Subject"] = "تقرير المدير 22 - اختبار أول"
-          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as server:
-              server.login(sender, password)
-              server.sendmail(sender, sender, msg.as_string())
-          print("SUCCESS")
-          EOF
+          git config user.name "Agent-22-System"
+          git config user.email "actions@github.com"
+          git add state/state.json
+          git diff --staged --quiet || git commit -m "memory: save agent cycle state [skip ci]"
+          git push
