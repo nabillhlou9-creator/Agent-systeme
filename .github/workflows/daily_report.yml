@@ -23,8 +23,8 @@ jobs:
       - name: Install dependencies and Arabic fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji
-          pip install --quiet python-docx Pillow arabic-reshaper python-bidi
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
+          pip install --quiet python-docx Pillow arabic-reshaper python-bidi edge-tts
 
       - name: Run Multi-Agent Engine
         env:
