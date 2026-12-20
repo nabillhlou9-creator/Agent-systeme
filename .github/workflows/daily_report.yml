@@ -20,6 +20,12 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install dependencies and Arabic fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji
+          pip install --quiet python-docx Pillow arabic-reshaper python-bidi
+
       - name: Run Multi-Agent Engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -33,7 +39,6 @@ jobs:
           git config user.name "Agent-22-System"
           git config user.email "actions@github.com"
           mkdir -p state outputs
-          git add state/state.json
-          git add outputs || true
+          git add state outputs 2>/dev/null || true
           git diff --staged --quiet || git commit -m "memory+outputs: save agent cycle [skip ci]"
           git push
