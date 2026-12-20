@@ -27,7 +27,8 @@ jobs:
 
           def call_gemini(prompt):
               key = os.environ["GEMINI_API_KEY"]
-              url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+              # استعمال الاسم المستعار للنموذج
+              url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}"
               data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
               req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
               with urllib.request.urlopen(req, timeout=60) as resp:
@@ -36,7 +37,8 @@ jobs:
           def call_groq(prompt):
               key = os.environ["GROQ_API_KEY"]
               url = "https://api.groq.com/openai/v1/chat/completions"
-              payload = {"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}]}
+              # استعمال نموذج خفيف ومتاح
+              payload = {"model": "llama-3.1-8b-instant", "messages": [{"role": "user", "content": prompt}]}
               data = json.dumps(payload).encode("utf-8")
               req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
               with urllib.request.urlopen(req, timeout=60) as resp:
@@ -45,7 +47,8 @@ jobs:
           prompt = "اكتب تقريراً يومياً تجريبياً قصيراً بالدارجة المغربية للمالك يوضح أن نظام الوكلاء جاهز للاختبار الأول، بلا اختلاق أرقام."
           try:
               body = call_gemini(prompt)
-          except Exception:
+          except Exception as e:
+              print("Gemini failed, falling back to Groq:", e)
               body = call_groq(prompt)
 
           sender = os.environ["GMAIL_USER"]
