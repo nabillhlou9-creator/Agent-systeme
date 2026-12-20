@@ -1,0 +1,18 @@
+{
+  "task_id": "kids_01",
+  "team": "kids",
+  "title": " حلقة أطفال تعليمية أصلية",
+  "approved_3_of_3": true,
+  "upload_target": "YouTube Kids (يدوي)",
+  "manual_upload_required": true,
+  "ai_disclosure_required": true,
+  "files": {
+    "content_md": "content.md",
+    "manuscript_docx": "manuscript.docx",
+    "cover_image": "thumbnail_1280x720.png",
+    "audio": "voiceover.mp3",
+    "video": "video.mp4",
+    "seo_pack": "seo_pack.json"
+  },
+  "created_utc": "2026-12-20 16:09 UTC"
+}
