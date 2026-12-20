@@ -42,7 +42,7 @@ TASKS = [
         "researcher": 1,
         "producer": 2,
         "reviewers": [3, 9, 19],
-        "brief": "قصة رعب أصلية قصيرة بالعربية (فكرة، عنوان، هوك، سيناريو كامل للمشاهد).",
+        "brief": "قصة رعب أصلية قصيرة بالعربية: عنوان، هوك، سيناريو كامل للمشاهد، ونهاية قوية.",
         "upload_target": "YouTube (يدوي/نصف آلي)",
     },
     {
@@ -51,7 +51,7 @@ TASKS = [
         "researcher": 4,
         "producer": 5,
         "reviewers": [6, 9, 19],
-        "brief": "فكرة حلقة أطفال تعليمية أصلية بالعربية (شخصيات أصلية، هدف تعليمي، سيناريو مبسط).",
+        "brief": "حلقة أطفال تعليمية أصلية بالعربية: شخصيات أصلية، هدف تعليمي واحد، سيناريو مشاهد كامل ومبسط وآمن.",
         "upload_target": "YouTube Kids (يدوي/نصف آلي)",
     },
     {
@@ -60,7 +60,10 @@ TASKS = [
         "researcher": 7,
         "producer": 7,
         "reviewers": [9, 3, 19],
-        "brief": "أغنية أطفال أصلية بالعربية (كلمات كاملة + وصف اللحن والستايل المناسب لـ Suno + إفصاح AI).",
+        "brief": (
+            "أغنية أطفال أصلية بالعربية كاملة: عنوان، ستايل Suno (Genre, BPM, Key, Mood, Instruments)، "
+            "كلمات كاملة ومنظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي) بلغة عربية سليمة وبلا رموز غريبة."
+        ),
         "upload_target": "Suno (حسابك) ثم DistroKid (يدوي)",
     },
     {
@@ -69,7 +72,7 @@ TASKS = [
         "researcher": 13,
         "producer": 14,
         "reviewers": [15, 3, 19],
-        "brief": "فكرة كتاب أصلي لـ Amazon KDP (العنوان، الفكرة، مخطط الفصول، وصف التسويق، كلمات مفتاحية).",
+        "brief": "كتاب أصلي لـ Amazon KDP: العنوان، الفكرة، مخطط الفصول كاملاً، الوصف التسويقي، والكلمات المفتاحية.",
         "upload_target": "Amazon KDP (يدوي)",
     },
     {
@@ -78,21 +81,18 @@ TASKS = [
         "researcher": 16,
         "producer": 17,
         "reviewers": [18, 19, 21],
-        "brief": "خطة SEO وتسويق عضوي أصلية (عناوين، أوصاف، كلمات مفتاحية، استراتيجية نشر عضوي بلا أي وسائل وهمية).",
+        "brief": "خطة SEO وتسويق عضوي أصلية: عناوين، أوصاف، كلمات مفتاحية، واستراتيجية نشر عضوي 100% بلا وسائل وهمية.",
         "upload_target": "YouTube/منصات عضوية (يدوي)",
     },
 ]
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
     "gemini-flash-latest",
 ]
 
 GROQ_MODELS = [
-    "llama-3.1-8b-instant",
+    "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
-    "llama-3.3-70b-versatile",
 ]
 
 
@@ -107,7 +107,7 @@ def load_state():
         "next_index": 0,
         "history": [],
         "seen_signatures": [],
-        "seen_titles": [],
+        "evaluated_agents": [],
         "agent_scores": {str(i): 100 for i in AGENTS},
     }
 
@@ -118,36 +118,11 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
-def post_json(url, payload, headers, timeout=45):
+def post_json(url, payload, headers, timeout=35):
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
-
-
-def call_gemini(prompt):
-    key = os.environ["GEMINI_API_KEY"].strip()
-    last_error = None
-    for model in GEMINI_MODELS:
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-            payload = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.6},
-            }
-            headers = {
-                "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/4.0)",
-            }
-            res = post_json(url, payload, headers, timeout=45)
-            text = res["candidates"][0]["content"]["parts"][0]["text"]
-            if text and text.strip():
-                print(f"Gemini OK ({model})")
-                return text
-        except Exception as e:
-            print(f"Gemini failed ({model}): {e}")
-            last_error = e
-    raise RuntimeError(f"All Gemini models failed: {last_error}")
 
 
 def call_groq(prompt):
@@ -158,15 +133,15 @@ def call_groq(prompt):
             url = "https://api.groq.com/openai/v1/chat/completions"
             payload = {
                 "model": model,
-                "temperature": 0.6,
+                "temperature": 0.5,
                 "messages": [{"role": "user", "content": prompt}],
             }
             headers = {
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {key}",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/4.0)",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/5.0)",
             }
-            res = post_json(url, payload, headers, timeout=45)
+            res = post_json(url, payload, headers, timeout=35)
             text = res["choices"][0]["message"]["content"]
             if text and text.strip():
                 print(f"Groq OK ({model})")
@@ -177,12 +152,37 @@ def call_groq(prompt):
     raise RuntimeError(f"All Groq models failed: {last_error}")
 
 
+def call_gemini(prompt):
+    key = os.environ["GEMINI_API_KEY"].strip()
+    last_error = None
+    for model in GEMINI_MODELS:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.5},
+            }
+            headers = {
+                "Content-Type": "application/json",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/5.0)",
+            }
+            res = post_json(url, payload, headers, timeout=25)
+            text = res["candidates"][0]["content"]["parts"][0]["text"]
+            if text and text.strip():
+                print(f"Gemini OK ({model})")
+                return text
+        except Exception as e:
+            print(f"Gemini failed ({model}): {e}")
+            last_error = e
+    raise RuntimeError(f"All Gemini models failed: {last_error}")
+
+
 def ask_llm(prompt):
     try:
-        return call_gemini(prompt)
+        return call_groq(prompt)
     except Exception as e:
-        print("Switching to Groq:", e)
-    return call_groq(prompt)
+        print("Switching to Gemini:", e)
+    return call_gemini(prompt)
 
 
 def extract_json(text):
@@ -204,7 +204,6 @@ def build_signature(text):
 
 
 def run_cycle():
-    # إيقاف طارئ
     if os.path.exists("state/EMERGENCY_STOP"):
         print("EMERGENCY_STOP detected. All agents halted.")
         return
@@ -216,21 +215,21 @@ def run_cycle():
     reviewers = task["reviewers"]
     worked_ids = set()
 
-    # 1) مرحلة البحث (إن وجد باحث مختلف عن الكاتب)
+    # 1) البحث
     research_note = ""
     if researcher_id != producer_id:
         worked_ids.add(researcher_id)
         r_prompt = (
-            f"أنت الوكيل {researcher_id} ({AGENTS[researcher_id]['name']}). "
-            f"المطلوب: بحث مختصر واقتراح 3 زوايا/أفكار أصلية لمهمة: {task['brief']}. "
-            "اذكر زوايا مبتكرة غير مستهلكة، بلا اختلاق أرقام أو روابط وهمية."
+            f"أنت الوكيل {researcher_id} ({AGENTS[researcher_id]['name']}).\n"
+            f"المطلوب: بحث مختصر واقتراح 3 زوايا أصلية لمهمة: {task['brief']}\n"
+            "اذكر أفكاراً مبتكرة وغير مستهلكة، بلا اختلاق أرقام أو روابط وهمية."
         )
         research_note = ask_llm(r_prompt)
 
-    # 2) مرحلة الإنتاج مع إمكانية إعادة التصحيح (محاولتان)
+    # 2) الإنتاج مع 3 محاولات كحد أقصى
     worked_ids.add(producer_id)
     attempt = 1
-    max_attempts = 2
+    max_attempts = 3
     feedback = ""
     draft = ""
     votes = []
@@ -240,9 +239,9 @@ def run_cycle():
     dedup_ok = True
 
     reviewer_focus = [
-        "قيّم الجودة الفنية والجاذبية والاحترافية والالتزام بالمطلوب.",
+        "قيّم الجودة الفنية والجاذبية والاحترافية والالتزام الكامل بالمطلوب (اكتمال النص).",
         "قيّم الأصالة وعدم التشابه مع أعمال محمية والملاءمة للجمهور والسلامة.",
-        "قيّم الامتثال لسياسات المنصات (YouTube/KDP/DistroKid) وإفصاح الذكاء الاصطناعي والملكية الفكرية.",
+        "قيّم الامتثال لسياسات المنصات وإفصاح الذكاء الاصطناعي والملكية الفكرية.",
     ]
 
     while attempt <= max_attempts:
@@ -253,21 +252,22 @@ def run_cycle():
         )
         if feedback:
             prod_prompt += (
-                "هذه المحاولة الثانية بعد الرفض. صلّح النقاط التالية بدقة:\n"
+                f"هذه المحاولة رقم {attempt}. صلّح بدقة النقاط التالية:\n"
                 f"{feedback}\n\n"
             )
         prod_prompt += (
-            "اكتب النتيجة النهائية بالعربية بأسلوب احترافي وأصلي 100%. "
-            "في آخر النص أضف سطراً واضحاً: 'إفصاح الذكاء الاصطناعي: نعم' أو 'لا'."
+            "شروط إلزامية:\n"
+            "1) النص يجب أن يكون مكتملاً 100% وجاهزاً للاستعمال.\n"
+            "2) للأغاني: اكتب كلمات كاملة (مقاطع + كورس + جسر) بلا أي رموز غريبة أو أرقام بين الأقواس.\n"
+            "3) أصلية 100% وبالعربية الفصحى المبسطة.\n"
+            "4) اختم إلزامياً بهذا السطر بالضبط: إفصاح الذكاء الاصطناعي: نعم\n"
         )
 
         draft = ask_llm(prod_prompt)
 
-        # فحص التكرار
         sig = build_signature(draft)
         dedup_ok = sig not in state.get("seen_signatures", [])
 
-        # تصويت 3/3
         votes = []
         for idx, rev_id in enumerate(reviewers):
             worked_ids.add(rev_id)
@@ -311,7 +311,7 @@ def run_cycle():
             feedback += "\n- تنبيه: المحتوى مكرر؛ اقترح زاوية وعنواناً مختلفين تماماً."
         attempt += 1
 
-    # 3) تدقيق Agent 21 (مستقل)
+    # 3) تدقيق Agent 21
     worked_ids.add(21)
     scores_only = [v["score"] for v in votes]
     reasons_only = [v["reason"] for v in votes]
@@ -324,7 +324,7 @@ def run_cycle():
     else:
         audit_note = "تقييمات مستقلة طبيعية، ولا تكرار."
 
-    # 4) تجهيز حزمة الرفع اليدوي إذا تمت الموافقة
+    # 4) تجهيز الحزمة إذا اعتمد 3/3
     pkg_dir = os.path.join(OUTPUTS_DIR, task["id"])
     pkg_rel = f"{pkg_dir}/content.md"
     if approved:
@@ -355,7 +355,7 @@ def run_cycle():
             )
         state.setdefault("seen_signatures", []).append(build_signature(draft))
 
-    # 5) تحديث الذاكرة والتقييمات
+    # 5) تحديث الذاكرة
     worked_ids.add(22)
     record = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -374,6 +374,11 @@ def run_cycle():
     }
     state["history"].append(record)
     state["next_index"] += 1
+
+    evaluated = set(state.get("evaluated_agents", []))
+    for wid in worked_ids:
+        evaluated.add(wid)
+    state["evaluated_agents"] = sorted(evaluated)
 
     for v in votes:
         state["agent_scores"][str(v["agent_id"])] = v["score"]
@@ -394,12 +399,16 @@ def run_cycle():
             st = "🛠️ مراقبة تقنية (GitHub Actions)"
         else:
             st = "⏳ في الانتظار (دورته لاحقاً)"
-        sc = state["agent_scores"].get(str(aid), 100)
-        dashboard_lines.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | تقييم {sc}/100")
+
+        if str(aid) in [str(x) for x in state.get("evaluated_agents", [])]:
+            sc_txt = f"تقييم {state['agent_scores'].get(str(aid), 100)}/100"
+        else:
+            sc_txt = "غير مقيّم بعد"
+        dashboard_lines.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc_txt}")
 
     # 7) التقرير اليومي
     lines = [
-        "📊 تقرير المدير العام (Agent 22) — النسخة v2",
+        "📊 تقرير المدير العام (Agent 22) — النسخة v2.1",
         f"🕒 الوقت: {record['timestamp_utc']}",
         f"📌 المهمة: {task['id']} — الفريق: {task['team']}",
         f"✍️ الباحث: {researcher_id} | الكاتب: {producer_id} | المحاولات: {attempt}",
@@ -438,7 +447,7 @@ def run_cycle():
     msg = MIMEText(body, "plain", "utf-8")
     msg["From"] = sender
     msg["To"] = sender
-    msg["Subject"] = f"📊 Agent 22 v2 — {task['id']} ({approvals}/3)"
+    msg["Subject"] = f"📊 Agent 22 v2.1 — {task['id']} ({approvals}/3)"
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as server:
         server.login(sender, password)
         server.sendmail(sender, sender, msg.as_string())
