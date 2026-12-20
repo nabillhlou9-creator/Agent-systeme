@@ -66,10 +66,7 @@ TASKS = [
         "producer": 7,
         "reviewers": [9, 3, 19],
         "query": "أغاني أطفال",
-        "brief": (
-            "أغنية أطفال أصلية بالعربية كاملة: عنوان، ستايل Suno (Genre, BPM, Key, Mood, Instruments)، "
-            "كلمات كاملة ومنظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي) بلا رموز غريبة."
-        ),
+        "brief": "أغنية أطفال أصلية بالعربية كاملة: عنوان، ستايل Suno (Genre, BPM, Key, Mood, Instruments)، كلمات كاملة ومنظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي) بلا رموز غريبة.",
         "upload_target": "Suno (حسابك) ثم DistroKid (يدوي)",
     },
     {
@@ -98,11 +95,23 @@ GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 GEMINI_MODELS = ["gemini-flash-latest"]
 
 
+def default_state():
+    return {
+        "next_index": 0,
+        "history": [],
+        "seen_signatures": [],
+        "evaluated_agents": [],
+        "agent_scores": {str(i): 100 for i in AGENTS},
+    }
+
+
 def load_json(path, default):
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
         except Exception:
             pass
     return default
@@ -135,7 +144,7 @@ def call_groq(prompt):
             headers = {
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {key}",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/7.0)",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/7.1)",
             }
             res = post_json(url, payload, headers, timeout=35)
             text = res["choices"][0]["message"]["content"]
@@ -160,7 +169,7 @@ def call_gemini(prompt):
             }
             headers = {
                 "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0 (AgentSystem/7.0)",
+                "User-Agent": "Mozilla/5.0 (AgentSystem/7.1)",
             }
             res = post_json(url, payload, headers, timeout=25)
             text = res["candidates"][0]["content"]["parts"][0]["text"]
@@ -244,8 +253,12 @@ def generate_docx(text, out_path, title):
 def make_cover_image(title, team, out_path):
     try:
         from PIL import Image, ImageDraw, ImageFont
-        import arabic_reshaper
-        from bidi.algorithm import get_display
+        try:
+            import arabic_reshaper
+            from bidi.algorithm import get_display
+            reshape_ok = True
+        except Exception:
+            reshape_ok = False
 
         if team in ("songs", "distribution"):
             size = (3000, 3000)
@@ -269,7 +282,7 @@ def make_cover_image(title, team, out_path):
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         ]
-        font_size = int(min(size) * 0.07)
+        font_size = int(min(size) * 0.06)
         font = ImageFont.load_default()
         for fp in font_paths:
             if os.path.exists(fp):
@@ -279,9 +292,12 @@ def make_cover_image(title, team, out_path):
                 except Exception:
                     pass
 
-        try:
-            shaped = get_display(arabic_reshaper.reshape(title[:80]))
-        except Exception:
+        if reshape_ok:
+            try:
+                shaped = get_display(arabic_reshaper.reshape(title[:80]))
+            except Exception:
+                shaped = title[:80]
+        else:
             shaped = title[:80]
 
         bbox = draw.textbbox((0, 0), shaped, font=font)
@@ -365,14 +381,28 @@ def run_cycle():
         print("EMERGENCY_STOP detected.")
         return
 
-    state = load_json(STATE_PATH, {
-        "next_index": 0,
-        "history": [],
-        "seen_signatures": [],
-        "evaluated_agents": [],
-        "agent_scores": {str(i): 100 for i in AGENTS},
-    })
+    state = load_json(STATE_PATH, default_state())
+    base = default_state()
+    for k, v in base.items():
+        if k not in state or state[k] is None:
+            state[k] = v
+
+    if not isinstance(state.get("next_index"), int):
+        state["next_index"] = 0
+    if not isinstance(state.get("history"), list):
+        state["history"] = []
+    if not isinstance(state.get("seen_signatures"), list):
+        state["seen_signatures"] = []
+    if not isinstance(state.get("evaluated_agents"), list):
+        state["evaluated_agents"] = []
+    if not isinstance(state.get("agent_scores"), dict):
+        state["agent_scores"] = {str(i): 100 for i in AGENTS}
+    for i in range(1, 23):
+        state["agent_scores"].setdefault(str(i), 100)
+
     published = load_json(PUBLISHED_PATH, {"items": []})
+    if not isinstance(published, dict) or not isinstance(published.get("items"), list):
+        published = {"items": []}
 
     task = TASKS[state["next_index"] % len(TASKS)]
     researcher_id = task["researcher"]
@@ -494,7 +524,7 @@ def run_cycle():
         "output_path": pkg_rel,
     }
     state["history"].append(record)
-    state["next_index"] += 1
+    state["next_index"] = int(state.get("next_index", 0)) + 1
     eval_set = set(state.get("evaluated_agents", []))
     eval_set.update(worked_ids)
     state["evaluated_agents"] = sorted(eval_set)
@@ -520,7 +550,7 @@ def run_cycle():
         dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
 
     lines = [
-        "📊 تقرير Agent 22 — النسخة v4 (ملفات DOCX + صور جاهزة)",
+        "📊 تقرير Agent 22 — النسخة v4.1 (ملفات DOCX + صور جاهزة)",
         f"🕒 {record['timestamp_utc']}",
         f"📌 المهمة: {task['id']} ({task['team']}) | المحاولات: {attempt}",
         f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
@@ -557,12 +587,12 @@ def run_cycle():
     msg = MIMEText(body, "plain", "utf-8")
     msg["From"] = sender
     msg["To"] = sender
-    msg["Subject"] = f"📊 Agent 22 v4 — {task['id']} ({approvals}/3)"
+    msg["Subject"] = f"📊 Agent 22 v4.1 — {task['id']} ({approvals}/3)"
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as server:
         server.login(sender, password)
         server.sendmail(sender, sender, msg.as_string())
 
-    print("CYCLE COMPLETED v4")
+    print("CYCLE COMPLETED v4.1")
 
 
 if __name__ == "__main__":
