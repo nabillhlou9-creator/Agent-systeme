@@ -1,11 +1,19 @@
 {
   "task_id": "songs_01",
   "team": "songs",
+  "language": "en",
+  "title": "Title:",
   "approved_3_of_3": true,
-  "attempts": 1,
-  "ai_disclosure_required": true,
-  "upload_target": "Suno (حسابك) ثم DistroKid (يدوي)",
+  "upload_target": "Suno then DistroKid (manual)",
   "manual_upload_required": true,
-  "created_utc": "2026-12-20 12:50 UTC",
-  "next_step": "حمّل content.md من GitHub، ارفعه يدوياً للمنصة، ثم سجل الرابط."
+  "ai_disclosure_required": true,
+  "files": {
+    "content_md": "content.md",
+    "manuscript_docx": "manuscript.docx",
+    "cover_image": "cover_3000.png",
+    "audio": null,
+    "video": null,
+    "seo_pack": "seo_pack.json"
+  },
+  "created_utc": "2026-12-20 16:23 UTC"
 }
