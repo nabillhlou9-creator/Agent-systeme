@@ -16,6 +16,7 @@ STATE_PATH = "state/state.json"
 PUBLISHED_PATH = "state/published.json"
 OUTPUTS_DIR = "outputs"
 
+CONTENT_LANG = "en"
 LLM_DELAY_SECONDS = 2
 MAX_RETRIES_PER_MODEL = 2
 
@@ -46,26 +47,26 @@ AGENTS = {
 
 TASKS = [
     {
-        "id": "horror_01",
-        "team": "horror",
-        "researcher": 1,
-        "producer": 2,
-        "reviewers": [3, 9, 19],
-        "query": "قصص رعب يوتيوب",
-        "brief": "قصة رعب أصلية قصيرة بالعربية: عنوان، هوك، 5 مشاهد مفصلة بحوار وتوتر ونهاية قوية.",
-        "upload_target": "YouTube (يدوي)",
-        "voice": "ar-SA-HamedNeural",
-    },
-    {
         "id": "kids_01",
         "team": "kids",
         "researcher": 4,
         "producer": 5,
         "reviewers": [6, 9, 19],
-        "query": "قصص أطفال تعليمية",
-        "brief": "حلقة أطفال تعليمية أصلية بالعربية: شخصيات أصلية، هدف تعليمي واحد، 4 مشاهد كاملة وآمنة.",
-        "upload_target": "YouTube Kids (يدوي)",
-        "voice": "ar-MA-MounaNeural",
+        "query": "educational stories for kids youtube",
+        "brief": "An original English educational kids YouTube episode: original characters, one clear learning objective, 4 complete, safe, engaging scenes with dialogue and visual descriptions.",
+        "upload_target": "YouTube Kids (manual)",
+        "voice": "en-US-AnaNeural",
+    },
+    {
+        "id": "horror_01",
+        "team": "horror",
+        "researcher": 1,
+        "producer": 2,
+        "reviewers": [3, 9, 19],
+        "query": "creepy horror stories youtube trending",
+        "brief": "An original English short horror story for YouTube: strong title, hook, 5 detailed scenes with suspense, dialogue, sensory details, and a chilling ending.",
+        "upload_target": "YouTube (manual)",
+        "voice": "en-US-GuyNeural",
     },
     {
         "id": "songs_01",
@@ -73,10 +74,10 @@ TASKS = [
         "researcher": 7,
         "producer": 7,
         "reviewers": [9, 3, 19],
-        "query": "أغاني أطفال",
-        "brief": "أغنية أطفال أصلية كاملة: عنوان، ستايل Suno، وكلمات منظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي).",
-        "upload_target": "Suno ثم DistroKid (يدوي)",
-        "voice": "ar-MA-MounaNeural",
+        "query": "popular kids nursery songs youtube",
+        "brief": "An original English kids song: title, Suno style (Genre, BPM, Key, Mood, Instruments), and complete structured lyrics (Verse 1, Chorus, Verse 2, Chorus, Bridge, Final Chorus).",
+        "upload_target": "Suno then DistroKid (manual)",
+        "voice": "en-US-AnaNeural",
     },
     {
         "id": "kdp_01",
@@ -84,10 +85,10 @@ TASKS = [
         "researcher": 13,
         "producer": 14,
         "reviewers": [15, 3, 19],
-        "query": "كتب أطفال Amazon KDP",
-        "brief": "كتاب أطفال أصلي كامل لـ KDP بالعربية: عنوان، 8 صفحات قصيرة (نص كل صفحة + وصف رسمة)، ووصف تسويقي.",
-        "upload_target": "Amazon KDP (يدوي)",
-        "voice": "ar-MA-MounaNeural",
+        "query": "best selling children books amazon kdp",
+        "brief": "An original complete English children's book for Amazon KDP: title, 8 short pages (text + illustration description per page), and a marketing description.",
+        "upload_target": "Amazon KDP (manual)",
+        "voice": "en-US-JennyNeural",
     },
     {
         "id": "marketing_01",
@@ -95,10 +96,10 @@ TASKS = [
         "researcher": 16,
         "producer": 17,
         "reviewers": [18, 19, 21],
-        "query": "تسويق رقمي عضوي",
-        "brief": "خطة SEO وتسويق عضوي 100% أصلية: عناوين، أوصاف، كلمات مفتاحية، وجدول نشر عضوي بلا غش.",
-        "upload_target": "منصات عضوية (يدوي)",
-        "voice": "ar-MA-JamalNeural",
+        "query": "organic youtube growth SEO strategy",
+        "brief": "An original English SEO and organic marketing plan: titles, descriptions, keywords, and a 100% organic promotion schedule with zero fake engagement.",
+        "upload_target": "Organic platforms (manual)",
+        "voice": "en-US-GuyNeural",
     },
 ]
 
@@ -108,6 +109,7 @@ GEMINI_MODELS = ["gemini-flash-latest"]
 
 def default_state():
     return {
+        "content_lang": CONTENT_LANG,
         "next_index": 0,
         "history": [],
         "seen_signatures": [],
@@ -165,7 +167,7 @@ def call_groq(prompt):
                 headers = {
                     "Content-Type": "application/json",
                     "Authorization": f"Bearer {key}",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/9.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/10.0)",
                 }
                 res = post_json(url, payload, headers, timeout=40)
                 text = res["choices"][0]["message"]["content"]
@@ -192,7 +194,7 @@ def call_gemini(prompt):
                 }
                 headers = {
                     "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/9.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/10.0)",
                 }
                 res = post_json(url, payload, headers, timeout=40)
                 text = res["candidates"][0]["content"]["parts"][0]["text"]
@@ -218,7 +220,7 @@ def ask_llm(prompt):
 def fetch_web_context(query):
     items = []
     try:
-        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=ar&gl=MA&ceid=MA:ar"
+        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             xml_data = resp.read()
@@ -231,7 +233,7 @@ def fetch_web_context(query):
         print("RSS failed:", e)
     if not items:
         try:
-            url = "https://ar.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch=" + urllib.parse.quote(query)
+            url = "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch=" + urllib.parse.quote(query)
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
@@ -277,12 +279,6 @@ def generate_docx(text, out_path, title):
 def make_cover_image(title, team, out_path):
     try:
         from PIL import Image, ImageDraw, ImageFont
-        try:
-            import arabic_reshaper
-            from bidi.algorithm import get_display
-            reshape_ok = True
-        except Exception:
-            reshape_ok = False
 
         if team in ("songs", "distribution"):
             size = (3000, 3000)
@@ -312,11 +308,11 @@ def make_cover_image(title, team, out_path):
         draw.ellipse([w * 0.72, h * 0.12, w * 0.88, h * 0.28], fill=accent)
 
         font_paths = [
-            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
-            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
         ]
-        font_size = int(min(size) * 0.075)
+        font_size = int(min(size) * 0.065)
         font = ImageFont.load_default()
         for fp in font_paths:
             if os.path.exists(fp):
@@ -326,20 +322,16 @@ def make_cover_image(title, team, out_path):
                 except Exception:
                     pass
 
-        if reshape_ok:
-            try:
-                shaped = get_display(arabic_reshaper.reshape(title[:70]))
-            except Exception:
-                shaped = title[:70]
-        else:
-            shaped = title[:70]
-
-        bbox = draw.textbbox((0, 0), shaped, font=font)
+        text_title = title[:60]
+        bbox = draw.textbbox((0, 0), text_title, font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         tx = (w - tw) / 2
         ty = (h - th) / 2 - h * 0.05
-        draw.rectangle([tx - 30, ty - 20, tx + tw + 30, ty + th + 20], fill=(0, 0, 0) if team != "kdp" else (255, 255, 255))
-        draw.text((tx, ty), shaped, fill=accent if team == "kdp" else (255, 255, 255), font=font)
+        draw.rectangle(
+            [tx - 30, ty - 20, tx + tw + 30, ty + th + 20],
+            fill=(0, 0, 0) if team != "kdp" else (255, 255, 255),
+        )
+        draw.text((tx, ty), text_title, fill=accent if team == "kdp" else (255, 255, 255), font=font)
 
         small_font_size = int(font_size * 0.45)
         small_font = ImageFont.load_default()
@@ -350,7 +342,7 @@ def make_cover_image(title, team, out_path):
                     break
                 except Exception:
                     pass
-        tag = "AI-Assisted Original" if team != "kdp" else "Amazon KDP"
+        tag = "AI-Assisted Original" if team != "kdp" else "Amazon KDP Edition"
         draw.text((w * 0.08, h * 0.88), tag, fill=accent, font=small_font)
 
         img.save(out_path)
@@ -362,7 +354,7 @@ def make_cover_image(title, team, out_path):
 
 def generate_voiceover(text, out_mp3, voice):
     try:
-        clean = re.sub(r"[#*_`>]", "", text)[:2200]
+        clean = re.sub(r"[#*_`>]", "", text)[:2500]
         cmd = ["edge-tts", "--voice", voice, "--text", clean, "--write-media", out_mp3]
         subprocess.run(cmd, check=True, timeout=120)
         return os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000
@@ -402,8 +394,8 @@ def build_package(task, draft):
     seo = {
         "title": title,
         "description": task["brief"][:180],
-        "tags": [task["team"], "original", "arabic", "ai-assisted"],
-        "keywords": [task["team"], "محتوى أصلي", "ذكاء اصطناعي"],
+        "tags": [task["team"], "english", "original", "ai-assisted"],
+        "keywords": [task["team"], "original content", "ai disclosure"],
     }
     save_json(os.path.join(pkg_dir, "seo_pack.json"), seo)
 
@@ -420,7 +412,7 @@ def build_package(task, draft):
     audio_name = None
     video_name = None
     if task["team"] in ("horror", "kids"):
-        voice = task.get("voice", "ar-MA-JamalNeural")
+        voice = task.get("voice", "en-US-GuyNeural")
         audio_name = "voiceover.mp3"
         audio_ok = generate_voiceover(draft, os.path.join(pkg_dir, audio_name), voice)
         if not audio_ok:
@@ -437,13 +429,14 @@ def build_package(task, draft):
 
     if task["team"] == "songs":
         with open(os.path.join(pkg_dir, "suno_style.txt"), "w", encoding="utf-8") as f:
-            f.write("Arabic kids pop, cheerful, C Major, 90 BPM, acoustic instruments, warm vocals")
+            f.write("English kids pop, cheerful, C Major, 90 BPM, acoustic instruments, warm vocals")
         with open(os.path.join(pkg_dir, "suno_lyrics.txt"), "w", encoding="utf-8") as f:
             f.write(draft)
 
     meta = {
         "task_id": task["id"],
         "team": task["team"],
+        "language": "en",
         "title": title,
         "approved_3_of_3": True,
         "upload_target": task["upload_target"],
@@ -463,15 +456,15 @@ def build_package(task, draft):
 
     with open(os.path.join(pkg_dir, "README_UPLOAD.md"), "w", encoding="utf-8") as f:
         f.write(
-            f"# حزمة الرفع اليدوي — {task['id']}\n\n"
-            f"- العنوان: {title}\n"
-            f"- الوجهة: {task['upload_target']}\n"
-            f"- DOCX: {'جاهز' if docx_ok else 'غير متوفر'}\n"
-            f"- الصورة: {img_name if img_ok else 'غير متوفرة'}\n"
-            f"- الصوت: {audio_name if audio_name else 'غير متوفر'}\n"
-            f"- الفيديو: {video_name if video_name else 'غير متوفر'}\n"
-            "- الإفصاح عن AI إلزامي.\n"
-            "- سجل الرابط في state/published.json بعد الرفع.\n"
+            f"# Upload Package — {task['id']} (English)\n\n"
+            f"- Title: {title}\n"
+            f"- Target: {task['upload_target']}\n"
+            f"- DOCX: {'ready' if docx_ok else 'not available'}\n"
+            f"- Image: {img_name if img_ok else 'not available'}\n"
+            f"- Audio: {audio_name if audio_name else 'not available'}\n"
+            f"- Video: {video_name if video_name else 'not available'}\n"
+            "- AI disclosure is mandatory when uploading.\n"
+            "- After uploading, record the link in state/published.json\n"
         )
 
     return f"{pkg_dir}/content.md", title, img_name if img_ok else None, docx_ok, audio_name, video_name
@@ -500,6 +493,12 @@ def run_cycle():
         if k not in state or state[k] is None:
             state[k] = v
 
+    # هجرة تلقائية إلى الإنجليزية: إعادة الترتيب من البداية (kids_01 أولاً)
+    if state.get("content_lang") != CONTENT_LANG:
+        state["content_lang"] = CONTENT_LANG
+        state["next_index"] = 0
+        state["seen_signatures"] = []
+
     if not isinstance(state.get("next_index"), int):
         state["next_index"] = 0
     if not isinstance(state.get("history"), list):
@@ -525,15 +524,15 @@ def run_cycle():
 
     try:
         web_titles = fetch_web_context(task["query"])
-        web_note = "\n".join(f"- {t}" for t in web_titles) if web_titles else "لا توجد عناوين متاحة."
+        web_note = "\n".join(f"- {t}" for t in web_titles) if web_titles else "No web titles available."
 
         research_note = ""
         if researcher_id != producer_id:
             worked_ids.add(researcher_id)
             r_prompt = (
-                f"أنت الوكيل {researcher_id} ({AGENTS[researcher_id]['name']}).\n"
-                f"عناوين رائجة من الويب:\n{web_note}\n\n"
-                f"اقترح 3 زوايا أصلية لمهمة: {task['brief']}"
+                f"You are Agent {researcher_id} ({AGENTS[researcher_id]['name']}).\n"
+                f"Trending web titles:\n{web_note}\n\n"
+                f"Propose 3 original, non-cliché angles IN ENGLISH for this task: {task['brief']}"
             )
             research_note = ask_llm(r_prompt)
 
@@ -548,26 +547,26 @@ def run_cycle():
         dedup_ok = True
 
         reviewer_focus = [
-            "قيّم الجودة الفنية والجاذبية واكتمال المشاهد والتفاصيل الحسية. امنح 85+ للأعمال القوية المكتملة.",
-            "قيّم الأصالة وعدم التشابه مع أعمال محمية والسلامة.",
-            "قيّم الامتثال لسياسات المنصات وإفصاح الذكاء الاصطناعي والملكية الفكرية.",
+            "Evaluate artistic quality, engagement, completeness of scenes, and sensory details. Award 85+ for strong complete work.",
+            "Evaluate originality, no similarity to copyrighted works, audience safety, and age-appropriateness.",
+            "Evaluate compliance with platform policies, AI disclosure, and intellectual property. Reply in English JSON.",
         ]
 
         while attempt <= max_attempts:
             prod_prompt = (
-                f"أنت الوكيل {producer_id} ({AGENTS[producer_id]['name']}).\n"
-                f"المهمة: {task['brief']}\n"
-                f"عناوين ويب حديثة:\n{web_note}\n"
-                f"ملاحظات البحث:\n{research_note}\n\n"
+                f"You are Agent {producer_id} ({AGENTS[producer_id]['name']}).\n"
+                f"Task: {task['brief']}\n"
+                f"Trending web context:\n{web_note}\n"
+                f"Research notes:\n{research_note}\n\n"
             )
             if feedback:
-                prod_prompt += f"صلّح هاد النقاط بدقة عالية:\n{feedback}\n\n"
+                prod_prompt += f"Fix these exact issues with high quality:\n{feedback}\n\n"
             prod_prompt += (
-                "شروط الجودة الإلزامية (باش ياخد 90+):\n"
-                "1) نص مكتمل 100% وغني بالتفاصيل الحسية والحوار والوصف البصري.\n"
-                "2) أصلية 100% وبالعربية السليمة.\n"
-                "3) تنظيم واضح بالعناوين والمشاهد/الصفحات.\n"
-                "4) اختم بالسطر: إفصاح الذكاء الاصطناعي: نعم\n"
+                "Mandatory quality rules to score 90+:\n"
+                "1) Write the ENTIRE deliverable in natural, native-level ENGLISH.\n"
+                "2) Must be 100% complete with rich sensory details, dialogue, and clear structure (scenes/pages/verses).\n"
+                "3) 100% original. No copyrighted characters or lyrics.\n"
+                "4) End with this exact line: AI Disclosure: Yes\n"
             )
 
             draft = ask_llm(prod_prompt)
@@ -578,10 +577,11 @@ def run_cycle():
                 worked_ids.add(rev_id)
                 focus = reviewer_focus[idx % 3]
                 rev_prompt = (
-                    f"أنت المراجع {rev_id} ({AGENTS[rev_id]['name']}).\n"
-                    f"المعيار: {focus}\n"
-                    f"العمل:\n{draft}\n\n"
-                    'أجب بـ JSON فقط: {"score": 0-100, "pass": true, "reason": "سبب واضح", "fixes": "إصلاحات محددة إن وجدت"}'
+                    f"You are independent reviewer Agent {rev_id} ({AGENTS[rev_id]['name']}).\n"
+                    f"Your criterion: {focus}\n"
+                    f"Task: {task['brief']}\n"
+                    f"Proposed work:\n{draft}\n\n"
+                    'Reply ONLY with valid JSON: {"score": 0-100, "pass": true, "reason": "brief reason", "fixes": "specific fixes if any"}'
                 )
                 raw = ask_llm(rev_prompt)
                 parsed = extract_json(raw) or {}
@@ -594,7 +594,7 @@ def run_cycle():
                     "agent_id": rev_id,
                     "score": score,
                     "pass": passed,
-                    "reason": str(parsed.get("reason", "")).strip()[:500] or "سبب",
+                    "reason": str(parsed.get("reason", "")).strip()[:500] or "reason",
                     "fixes": str(parsed.get("fixes", "")).strip()[:500],
                 })
 
@@ -605,7 +605,7 @@ def run_cycle():
                 break
 
             feedback = "\n".join(
-                f"- وكيل {v['agent_id']}: {v['fixes'] or v['reason']}" for v in votes if not v["pass"]
+                f"- Agent {v['agent_id']}: {v['fixes'] or v['reason']}" for v in votes if not v["pass"]
             )
             attempt += 1
 
@@ -633,6 +633,7 @@ def run_cycle():
             "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "task_id": task["id"],
             "team": task["team"],
+            "language": "en",
             "attempts": attempt,
             "votes": votes,
             "approvals": approvals,
@@ -667,9 +668,9 @@ def run_cycle():
             dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
 
         lines = [
-            "📊 تقرير Agent 22 — النسخة v5 (توليد فيديو + صوت + DOCX + أغلفة)",
+            "📊 تقرير Agent 22 — النسخة v6 (محتوى بالإنجليزية EN)",
             f"🕒 {record['timestamp_utc']}",
-            f"📌 المهمة: {task['id']} ({task['team']}) | المحاولات: {attempt}",
+            f"📌 المهمة: {task['id']} ({task['team']}) | اللغة: English | المحاولات: {attempt}",
             f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
             "",
             "🗳️ التصويت الثلاثي:",
@@ -685,8 +686,8 @@ def run_cycle():
             f"📦 الحزمة: {pkg_rel if pkg_rel else 'لا يوجد'}",
             f"📄 DOCX: {'جاهز ✅' if docx_ok else 'غير متوفر'}",
             f"🖼️ الصورة: {img_used if img_used else 'غير متوفرة'}",
-            f"🎙️ الصوت: {audio_used if audio_used else 'غير متوفر'}",
-            f"🎬 الفيديو: {video_used if video_used else 'غير متوفر'}",
+            f"🎙️ الصوت (EN): {audio_used if audio_used else 'غير متوفر'}",
+            f"🎬 الفيديو (EN): {video_used if video_used else 'غير متوفر'}",
             "",
             "🤖 لوحة الـ 22 وكيلاً:",
             *dash,
@@ -696,11 +697,11 @@ def run_cycle():
             "💸 المصاريف: 0 درهم.",
             f"🎯 المهمة القادمة: {TASKS[state['next_index'] % len(TASKS)]['id']}",
             "",
-            "🔎 مقتطف:",
+            "🔎 مقتطف (EN):",
             draft[:350],
         ]
-        send_email(f"📊 Agent 22 v5 — {task['id']} ({approvals}/3)", "\n".join(lines))
-        print("CYCLE COMPLETED v5")
+        send_email(f"📊 Agent 22 v6 [EN] — {task['id']} ({approvals}/3)", "\n".join(lines))
+        print("CYCLE COMPLETED v6 (EN)")
 
     except Exception as e:
         err_body = (
