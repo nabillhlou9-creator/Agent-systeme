@@ -4,6 +4,7 @@ import re
 import time
 import hashlib
 import smtplib
+import subprocess
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -15,7 +16,7 @@ STATE_PATH = "state/state.json"
 PUBLISHED_PATH = "state/published.json"
 OUTPUTS_DIR = "outputs"
 
-LLM_DELAY_SECONDS = 4
+LLM_DELAY_SECONDS = 2
 MAX_RETRIES_PER_MODEL = 2
 
 AGENTS = {
@@ -51,8 +52,9 @@ TASKS = [
         "producer": 2,
         "reviewers": [3, 9, 19],
         "query": "قصص رعب يوتيوب",
-        "brief": "قصة رعب أصلية قصيرة بالعربية: عنوان، هوك، سيناريو كامل للمشاهد، ونهاية قوية.",
+        "brief": "قصة رعب أصلية قصيرة بالعربية: عنوان، هوك، 5 مشاهد مفصلة بحوار وتوتر ونهاية قوية.",
         "upload_target": "YouTube (يدوي)",
+        "voice": "ar-SA-HamedNeural",
     },
     {
         "id": "kids_01",
@@ -61,8 +63,9 @@ TASKS = [
         "producer": 5,
         "reviewers": [6, 9, 19],
         "query": "قصص أطفال تعليمية",
-        "brief": "حلقة أطفال تعليمية أصلية بالعربية: شخصيات أصلية، هدف تعليمي واحد، سيناريو مشاهد كامل ومبسط وآمن.",
+        "brief": "حلقة أطفال تعليمية أصلية بالعربية: شخصيات أصلية، هدف تعليمي واحد، 4 مشاهد كاملة وآمنة.",
         "upload_target": "YouTube Kids (يدوي)",
+        "voice": "ar-MA-MounaNeural",
     },
     {
         "id": "songs_01",
@@ -71,8 +74,9 @@ TASKS = [
         "producer": 7,
         "reviewers": [9, 3, 19],
         "query": "أغاني أطفال",
-        "brief": "أغنية أطفال أصلية بالعربية كاملة: عنوان، ستايل Suno (Genre, BPM, Key, Mood, Instruments)، كلمات كاملة ومنظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي) بلا رموز غريبة.",
-        "upload_target": "Suno (حسابك) ثم DistroKid (يدوي)",
+        "brief": "أغنية أطفال أصلية كاملة: عنوان، ستايل Suno، وكلمات منظمة (مقطع 1، كورس، مقطع 2، كورس، جسر، كورس نهائي).",
+        "upload_target": "Suno ثم DistroKid (يدوي)",
+        "voice": "ar-MA-MounaNeural",
     },
     {
         "id": "kdp_01",
@@ -81,8 +85,9 @@ TASKS = [
         "producer": 14,
         "reviewers": [15, 3, 19],
         "query": "كتب أطفال Amazon KDP",
-        "brief": "كتاب أصلي لـ Amazon KDP: العنوان، الفكرة، مخطط الفصول كاملاً، الوصف التسويقي، والكلمات المفتاحية.",
+        "brief": "كتاب أطفال أصلي كامل لـ KDP بالعربية: عنوان، 8 صفحات قصيرة (نص كل صفحة + وصف رسمة)، ووصف تسويقي.",
         "upload_target": "Amazon KDP (يدوي)",
+        "voice": "ar-MA-MounaNeural",
     },
     {
         "id": "marketing_01",
@@ -91,8 +96,9 @@ TASKS = [
         "producer": 17,
         "reviewers": [18, 19, 21],
         "query": "تسويق رقمي عضوي",
-        "brief": "خطة SEO وتسويق عضوي أصلية: عناوين، أوصاف، كلمات مفتاحية، واستراتيجية نشر عضوي 100% بلا وسائل وهمية.",
+        "brief": "خطة SEO وتسويق عضوي 100% أصلية: عناوين، أوصاف، كلمات مفتاحية، وجدول نشر عضوي بلا غش.",
         "upload_target": "منصات عضوية (يدوي)",
+        "voice": "ar-MA-JamalNeural",
     },
 ]
 
@@ -138,9 +144,9 @@ def post_json(url, payload, headers, timeout=40):
         retry_after = e.headers.get("Retry-After") if e.headers else None
         if e.code == 429 and retry_after:
             try:
-                time.sleep(min(int(retry_after), 30))
+                time.sleep(min(int(retry_after), 25))
             except Exception:
-                time.sleep(10)
+                time.sleep(8)
         raise
 
 
@@ -153,25 +159,23 @@ def call_groq(prompt):
                 url = "https://api.groq.com/openai/v1/chat/completions"
                 payload = {
                     "model": model,
-                    "temperature": 0.5,
+                    "temperature": 0.55,
                     "messages": [{"role": "user", "content": prompt}],
                 }
                 headers = {
                     "Content-Type": "application/json",
                     "Authorization": f"Bearer {key}",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/8.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/9.0)",
                 }
                 res = post_json(url, payload, headers, timeout=40)
                 text = res["choices"][0]["message"]["content"]
                 if text and text.strip():
-                    print(f"Groq OK ({model}) attempt {attempt}")
+                    print(f"Groq OK ({model})")
                     return text
             except Exception as e:
-                print(f"Groq failed ({model}) attempt {attempt}: {e}")
+                print(f"Groq failed ({model}): {e}")
                 last_error = e
-                wait_s = 5 * attempt
-                print(f"Waiting {wait_s}s before retry...")
-                time.sleep(wait_s)
+                time.sleep(4 * attempt)
     raise RuntimeError(f"All Groq failed: {last_error}")
 
 
@@ -184,21 +188,21 @@ def call_gemini(prompt):
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.5},
+                    "generationConfig": {"temperature": 0.55},
                 }
                 headers = {
                     "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/8.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/9.0)",
                 }
-                res = post_json(url, payload, headers, timeout=45)
+                res = post_json(url, payload, headers, timeout=40)
                 text = res["candidates"][0]["content"]["parts"][0]["text"]
                 if text and text.strip():
-                    print(f"Gemini OK ({model}) attempt {attempt}")
+                    print(f"Gemini OK ({model})")
                     return text
             except Exception as e:
-                print(f"Gemini failed ({model}) attempt {attempt}: {e}")
+                print(f"Gemini failed ({model}): {e}")
                 last_error = e
-                time.sleep(6 * attempt)
+                time.sleep(5 * attempt)
     raise RuntimeError(f"All Gemini failed: {last_error}")
 
 
@@ -225,7 +229,6 @@ def fetch_web_context(query):
                 items.append(title.strip())
     except Exception as e:
         print("RSS failed:", e)
-
     if not items:
         try:
             url = "https://ar.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch=" + urllib.parse.quote(query)
@@ -261,7 +264,7 @@ def generate_docx(text, out_path, title):
     try:
         from docx import Document
         doc = Document()
-        doc.add_heading(title, level=1)
+        doc.add_heading(title, level=0)
         for para in text.split("\n"):
             doc.add_paragraph(para)
         doc.save(out_path)
@@ -283,27 +286,37 @@ def make_cover_image(title, team, out_path):
 
         if team in ("songs", "distribution"):
             size = (3000, 3000)
-            bg = (25, 35, 70)
-            fg = (255, 215, 0)
+            top_c, bottom_c = (30, 20, 80), (120, 40, 140)
+            accent = (255, 220, 80)
         elif team == "kdp":
             size = (1600, 2560)
-            bg = (250, 240, 220)
-            fg = (40, 40, 40)
+            top_c, bottom_c = (255, 245, 230), (240, 220, 190)
+            accent = (60, 90, 160)
         else:
             size = (1280, 720)
-            bg = (20, 20, 30)
-            fg = (255, 255, 255)
+            top_c, bottom_c = (10, 10, 25), (40, 10, 50)
+            accent = (255, 80, 80)
 
-        img = Image.new("RGB", size, bg)
+        img = Image.new("RGB", size, top_c)
         draw = ImageDraw.Draw(img)
+
+        w, h = size
+        for y in range(h):
+            ratio = y / h
+            r = int(top_c[0] * (1 - ratio) + bottom_c[0] * ratio)
+            g = int(top_c[1] * (1 - ratio) + bottom_c[1] * ratio)
+            b = int(top_c[2] * (1 - ratio) + bottom_c[2] * ratio)
+            draw.line([(0, y), (w, y)], fill=(r, g, b))
+
+        draw.rectangle([w * 0.05, h * 0.05, w * 0.95, h * 0.95], outline=accent, width=max(6, w // 150))
+        draw.ellipse([w * 0.72, h * 0.12, w * 0.88, h * 0.28], fill=accent)
 
         font_paths = [
             "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
             "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         ]
-        font_size = int(min(size) * 0.06)
+        font_size = int(min(size) * 0.075)
         font = ImageFont.load_default()
         for fp in font_paths:
             if os.path.exists(fp):
@@ -315,16 +328,31 @@ def make_cover_image(title, team, out_path):
 
         if reshape_ok:
             try:
-                shaped = get_display(arabic_reshaper.reshape(title[:80]))
+                shaped = get_display(arabic_reshaper.reshape(title[:70]))
             except Exception:
-                shaped = title[:80]
+                shaped = title[:70]
         else:
-            shaped = title[:80]
+            shaped = title[:70]
 
         bbox = draw.textbbox((0, 0), shaped, font=font)
-        w = bbox[2] - bbox[0]
-        h = bbox[3] - bbox[1]
-        draw.text(((size[0] - w) / 2, (size[1] - h) / 2), shaped, fill=fg, font=font)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        tx = (w - tw) / 2
+        ty = (h - th) / 2 - h * 0.05
+        draw.rectangle([tx - 30, ty - 20, tx + tw + 30, ty + th + 20], fill=(0, 0, 0) if team != "kdp" else (255, 255, 255))
+        draw.text((tx, ty), shaped, fill=accent if team == "kdp" else (255, 255, 255), font=font)
+
+        small_font_size = int(font_size * 0.45)
+        small_font = ImageFont.load_default()
+        for fp in font_paths:
+            if os.path.exists(fp):
+                try:
+                    small_font = ImageFont.truetype(fp, small_font_size)
+                    break
+                except Exception:
+                    pass
+        tag = "AI-Assisted Original" if team != "kdp" else "Amazon KDP"
+        draw.text((w * 0.08, h * 0.88), tag, fill=accent, font=small_font)
+
         img.save(out_path)
         return True
     except Exception as e:
@@ -332,13 +360,29 @@ def make_cover_image(title, team, out_path):
         return False
 
 
-def local_seo(title_candidate, brief, team):
-    return {
-        "title": title_candidate[:80],
-        "description": brief[:180],
-        "tags": [team, "original", "arabic", "ai-assisted"],
-        "keywords": [team, "محتوى أصلي", "ذكاء اصطناعي"],
-    }
+def generate_voiceover(text, out_mp3, voice):
+    try:
+        clean = re.sub(r"[#*_`>]", "", text)[:2200]
+        cmd = ["edge-tts", "--voice", voice, "--text", clean, "--write-media", out_mp3]
+        subprocess.run(cmd, check=True, timeout=120)
+        return os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000
+    except Exception as e:
+        print("TTS failed:", e)
+        return False
+
+
+def build_mp4(image_path, audio_path, out_mp4):
+    try:
+        cmd = [
+            "ffmpeg", "-y", "-loop", "1", "-i", image_path, "-i", audio_path,
+            "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac", "-b:a", "128k",
+            "-pix_fmt", "yuv420p", "-shortest", out_mp4
+        ]
+        subprocess.run(cmd, check=True, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 10000
+    except Exception as e:
+        print("MP4 failed:", e)
+        return False
 
 
 def build_package(task, draft):
@@ -353,19 +397,49 @@ def build_package(task, draft):
         if line.strip():
             first_line = re.sub(r"[#*_`]", "", line.strip())
             break
-    title = (first_line or task["id"])[:80]
+    title = (first_line or task["id"])[:70]
 
-    seo = local_seo(title, task["brief"], task["team"])
+    seo = {
+        "title": title,
+        "description": task["brief"][:180],
+        "tags": [task["team"], "original", "arabic", "ai-assisted"],
+        "keywords": [task["team"], "محتوى أصلي", "ذكاء اصطناعي"],
+    }
     save_json(os.path.join(pkg_dir, "seo_pack.json"), seo)
 
     docx_ok = generate_docx(draft, os.path.join(pkg_dir, "manuscript.docx"), title)
+
     if task["team"] in ("songs", "distribution"):
         img_name = "cover_3000.png"
     elif task["team"] == "kdp":
         img_name = "cover_book.png"
     else:
-        img_name = "thumbnail.png"
+        img_name = "thumbnail_1280x720.png"
     img_ok = make_cover_image(title, task["team"], os.path.join(pkg_dir, img_name))
+
+    audio_name = None
+    video_name = None
+    if task["team"] in ("horror", "kids"):
+        voice = task.get("voice", "ar-MA-JamalNeural")
+        audio_name = "voiceover.mp3"
+        audio_ok = generate_voiceover(draft, os.path.join(pkg_dir, audio_name), voice)
+        if not audio_ok:
+            audio_name = None
+        if img_ok and audio_name:
+            video_name = "video.mp4"
+            video_ok = build_mp4(
+                os.path.join(pkg_dir, img_name),
+                os.path.join(pkg_dir, audio_name),
+                os.path.join(pkg_dir, video_name),
+            )
+            if not video_ok:
+                video_name = None
+
+    if task["team"] == "songs":
+        with open(os.path.join(pkg_dir, "suno_style.txt"), "w", encoding="utf-8") as f:
+            f.write("Arabic kids pop, cheerful, C Major, 90 BPM, acoustic instruments, warm vocals")
+        with open(os.path.join(pkg_dir, "suno_lyrics.txt"), "w", encoding="utf-8") as f:
+            f.write(draft)
 
     meta = {
         "task_id": task["id"],
@@ -379,29 +453,28 @@ def build_package(task, draft):
             "content_md": "content.md",
             "manuscript_docx": "manuscript.docx" if docx_ok else None,
             "cover_image": img_name if img_ok else None,
+            "audio": audio_name,
+            "video": video_name,
             "seo_pack": "seo_pack.json",
         },
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
     save_json(os.path.join(pkg_dir, "metadata.json"), meta)
 
-    if task["team"] == "songs":
-        with open(os.path.join(pkg_dir, "suno_prompt.txt"), "w", encoding="utf-8") as f:
-            f.write("Style: Arabic kids pop, cheerful, C Major, 90 BPM, acoustic\n")
-            f.write("Lyrics:\n" + draft)
-
     with open(os.path.join(pkg_dir, "README_UPLOAD.md"), "w", encoding="utf-8") as f:
         f.write(
-            f"# حزمة الرفع — {task['id']}\n\n"
+            f"# حزمة الرفع اليدوي — {task['id']}\n\n"
             f"- العنوان: {title}\n"
             f"- الوجهة: {task['upload_target']}\n"
-            f"- manuscript.docx: {'جاهز' if docx_ok else 'غير متوفر'}\n"
-            f"- cover: {img_name if img_ok else 'غير متوفر'}\n"
+            f"- DOCX: {'جاهز' if docx_ok else 'غير متوفر'}\n"
+            f"- الصورة: {img_name if img_ok else 'غير متوفرة'}\n"
+            f"- الصوت: {audio_name if audio_name else 'غير متوفر'}\n"
+            f"- الفيديو: {video_name if video_name else 'غير متوفر'}\n"
             "- الإفصاح عن AI إلزامي.\n"
-            "- بعد الرفع سجل الرابط في state/published.json\n"
+            "- سجل الرابط في state/published.json بعد الرفع.\n"
         )
 
-    return f"{pkg_dir}/content.md", title, img_name if img_ok else None, docx_ok
+    return f"{pkg_dir}/content.md", title, img_name if img_ok else None, docx_ok, audio_name, video_name
 
 
 def send_email(subject, body):
@@ -466,7 +539,7 @@ def run_cycle():
 
         worked_ids.add(producer_id)
         attempt = 1
-        max_attempts = 2
+        max_attempts = 3
         feedback = ""
         draft = ""
         votes = []
@@ -475,7 +548,7 @@ def run_cycle():
         dedup_ok = True
 
         reviewer_focus = [
-            "قيّم الجودة الفنية والجاذبية والالتزام الكامل بالمطلوب (اكتمال النص).",
+            "قيّم الجودة الفنية والجاذبية واكتمال المشاهد والتفاصيل الحسية. امنح 85+ للأعمال القوية المكتملة.",
             "قيّم الأصالة وعدم التشابه مع أعمال محمية والسلامة.",
             "قيّم الامتثال لسياسات المنصات وإفصاح الذكاء الاصطناعي والملكية الفكرية.",
         ]
@@ -488,12 +561,13 @@ def run_cycle():
                 f"ملاحظات البحث:\n{research_note}\n\n"
             )
             if feedback:
-                prod_prompt += f"صلّح النقاط التالية:\n{feedback}\n\n"
+                prod_prompt += f"صلّح هاد النقاط بدقة عالية:\n{feedback}\n\n"
             prod_prompt += (
-                "شروط إلزامية:\n"
-                "1) نص مكتمل 100% وجاهز.\n"
-                "2) أصلية 100% وبالعربية.\n"
-                "3) اختم بالسطر: إفصاح الذكاء الاصطناعي: نعم\n"
+                "شروط الجودة الإلزامية (باش ياخد 90+):\n"
+                "1) نص مكتمل 100% وغني بالتفاصيل الحسية والحوار والوصف البصري.\n"
+                "2) أصلية 100% وبالعربية السليمة.\n"
+                "3) تنظيم واضح بالعناوين والمشاهد/الصفحات.\n"
+                "4) اختم بالسطر: إفصاح الذكاء الاصطناعي: نعم\n"
             )
 
             draft = ask_llm(prod_prompt)
@@ -507,7 +581,7 @@ def run_cycle():
                     f"أنت المراجع {rev_id} ({AGENTS[rev_id]['name']}).\n"
                     f"المعيار: {focus}\n"
                     f"العمل:\n{draft}\n\n"
-                    'أجب بـ JSON فقط: {"score": 0-100, "pass": true, "reason": "سبب", "fixes": "إصلاح"}'
+                    'أجب بـ JSON فقط: {"score": 0-100, "pass": true, "reason": "سبب واضح", "fixes": "إصلاحات محددة إن وجدت"}'
                 )
                 raw = ask_llm(rev_prompt)
                 parsed = extract_json(raw) or {}
@@ -520,8 +594,8 @@ def run_cycle():
                     "agent_id": rev_id,
                     "score": score,
                     "pass": passed,
-                    "reason": str(parsed.get("reason", "")).strip()[:200] or "سبب",
-                    "fixes": str(parsed.get("fixes", "")).strip()[:200],
+                    "reason": str(parsed.get("reason", "")).strip()[:500] or "سبب",
+                    "fixes": str(parsed.get("fixes", "")).strip()[:500],
                 })
 
             approvals = sum(1 for v in votes if v["pass"])
@@ -548,8 +622,10 @@ def run_cycle():
         title_used = task["id"]
         img_used = None
         docx_ok = False
+        audio_used = None
+        video_used = None
         if approved:
-            pkg_rel, title_used, img_used, docx_ok = build_package(task, draft)
+            pkg_rel, title_used, img_used, docx_ok, audio_used, video_used = build_package(task, draft)
             state.setdefault("seen_signatures", []).append(build_signature(draft))
 
         worked_ids.add(22)
@@ -572,7 +648,7 @@ def run_cycle():
 
         for v in votes:
             state["agent_scores"][str(v["agent_id"])] = v["score"]
-        state["agent_scores"][str(producer_id)] = 95 if approved else 65
+        state["agent_scores"][str(producer_id)] = 95 if approved else 70
 
         save_json(STATE_PATH, state)
 
@@ -591,7 +667,7 @@ def run_cycle():
             dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
 
         lines = [
-            "📊 تقرير Agent 22 — النسخة v4.2 (مع حماية Rate Limit)",
+            "📊 تقرير Agent 22 — النسخة v5 (توليد فيديو + صوت + DOCX + أغلفة)",
             f"🕒 {record['timestamp_utc']}",
             f"📌 المهمة: {task['id']} ({task['team']}) | المحاولات: {attempt}",
             f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
@@ -609,6 +685,8 @@ def run_cycle():
             f"📦 الحزمة: {pkg_rel if pkg_rel else 'لا يوجد'}",
             f"📄 DOCX: {'جاهز ✅' if docx_ok else 'غير متوفر'}",
             f"🖼️ الصورة: {img_used if img_used else 'غير متوفرة'}",
+            f"🎙️ الصوت: {audio_used if audio_used else 'غير متوفر'}",
+            f"🎬 الفيديو: {video_used if video_used else 'غير متوفر'}",
             "",
             "🤖 لوحة الـ 22 وكيلاً:",
             *dash,
@@ -621,19 +699,18 @@ def run_cycle():
             "🔎 مقتطف:",
             draft[:350],
         ]
-        send_email(f"📊 Agent 22 v4.2 — {task['id']} ({approvals}/3)", "\n".join(lines))
-        print("CYCLE COMPLETED v4.2")
+        send_email(f"📊 Agent 22 v5 — {task['id']} ({approvals}/3)", "\n".join(lines))
+        print("CYCLE COMPLETED v5")
 
     except Exception as e:
         err_body = (
             "⚠️ تنبيه تقني من Agent 22\n"
             f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n"
             f"📌 المهمة: {task['id']}\n"
-            f"❌ السبب: {e}\n\n"
-            "تم إيقاف الدورة بسلام بلا اختلاق نتائج. غادي نعاود المحاولة فـ الدورة القادمة."
+            f"❌ السبب: {e}\n"
         )
         try:
-            send_email("⚠️ [Agent 22] خطأ تقني فـ الدورة", err_body)
+            send_email("⚠️ [Agent 22] خطأ تقني", err_body)
         except Exception as mail_err:
             print("Failed to send error email:", mail_err)
         print("CYCLE FAILED GRACEFULLY:", e)
