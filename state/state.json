@@ -1,233 +1,57 @@
 {
-  "items": [
-    {
-      "task_id": "songs_01",
-      "title": "عنوان الأغنية",
-      "platform": "DistroKid",
-      "url": "https://...",
-      "published_utc": "2026-12-20"
-    }
-  ],
-  "next_index": 5,
+  "system_version": "autosite_v2",
+  "next_project_index": 1,
   "history": [
     {
-      "timestamp_utc": "2026-12-20 15:58 UTC",
-      "task_id": "horror_01",
-      "team": "horror",
-      "attempts": 2,
-      "votes": [
-        {
-          "agent_id": 3,
-          "score": 78,
-          "pass": false,
-          "reason": "النص يُظهر جودة فنية جيدة مع تفاصيل حسية قوية وحوار يُحافظ على جو الرعب. يلتزم بالمطلوب من حيث وجود الهوك، جميع المشاهد المطلوبة، ونهاية مظلمة تُكمل القصة. ومع ذلك، هناك بعض النقاط التي يمكن تحسينها م",
-          "fixes": "1. قوّص إيقاع السرد بتقليل التكرار في الوصف وزيادة التوتر تدريجيًا. 2. عزّز حوار الروح الرقمية لتظهر ككيان أكثر مخيفًا ومُستفزًا، مع إضافة لمحات من أصوات تشويش أو رموز غامضة. 3. أضف تفاصيل بصرية وصوتي"
-        },
-        {
-          "agent_id": 9,
-          "score": 95,
-          "pass": true,
-          "reason": "القصّة تبدو أصلية تماماً ولا توجد دلائل على اقتباس أو تشابه مع أعمال محمية أو محمية بحقوق الطبع والنشر. المحتوى يدمج عناصر فنية جديدة ومبتكرة، مما يعزز أصالته.",
-          "fixes": "لا حاجة لإصلاحات"
-        },
-        {
-          "agent_id": 19,
-          "score": 95,
-          "pass": true,
-          "reason": "السيناريو يتوافق مع سياسات المنصات، تم الإفصاح عن استخدام الذكاء الاصطناعي، ولا يحتوي على محتوى محظور أو انتهاكات للملكية الفكرية. لا حاجة لتعديلات إضافية.",
-          "fixes": ""
-        }
+      "timestamp_utc": "2026-12-21 23:28 UTC",
+      "project_id": "p1_guides",
+      "domain": "SEO Product Reviews and Buying Guides",
+      "agents": [
+        1,
+        2,
+        3
       ],
-      "approvals": 2,
-      "approved": false,
-      "audit_note": "تقييمات مستقلة طبيعية",
-      "output_path": null
-    },
-    {
-      "timestamp_utc": "2026-12-20 16:09 UTC",
-      "task_id": "kids_01",
-      "team": "kids",
       "attempts": 1,
       "votes": [
         {
-          "agent_id": 6,
-          "score": 90,
-          "pass": true,
-          "reason": "الملف يحتوي على مشاهد متكاملة مع تفاصيل حسية واضحة، حوارات جذابة، وتفاعل مع الشخصيات، ما يحقق معايير الجودة الفنية والجاذبية. يحتاج فقط إلى تحسين بعض التفاصيل الصغيرة لتكمل التجربة.",
-          "fixes": "1. إضافة تفاصيل ملموسة للتراب والخشب في المشهد 1 (مثل ملمس الأرض، صوت خرير الماء). 2. توضيح نمط الإيقاع في المشهد 2 مع أمثلة أكثر تفصيلاً (مثلاً: \"قفز، ثم تراجع، ثم ثنائي\" ). 3. إضافة فقرة ختامية قصيرة تُلخص الدرس وتحث الأطفال على تطبيقه في حياتهم اليومية."
-        },
-        {
-          "agent_id": 9,
-          "score": 95,
-          "pass": true,
-          "reason": "الملف يحتوي على نص أصلي ومبتكر، لا توجد إشارات واضحة إلى أعمال محمية أو محاولات نسخ محتوى محمي. الشخصيات، الحوار، والسيناريو كله يتميز بالابتكار والملاءمة للأطفال مع التركيز على التعليم الموسيقي. لا توجد عناصر تحتاج إلى تعديل لضمان الأصالة.",
-          "fixes": ""
-        },
-        {
-          "agent_id": 19,
-          "score": 100,
-          "pass": true,
-          "reason": "المحتوى خالي من أي انتهاك للسياسات، ولا يحتوي على مواد محظورة أو حقوق ملكية محمية. الشخصيات والأفكار أصلية، ولا توجد إشارة إلى استخدام الذكاء الاصطناعي أو أي محتوى غير لائق. لا حاجة لإصلاحات.",
-          "fixes": ""
-        }
-      ],
-      "approvals": 3,
-      "approved": true,
-      "audit_note": "تقييمات مستقلة طبيعية",
-      "output_path": "outputs/kids_01/content.md"
-    },
-    {
-      "timestamp_utc": "2026-12-20 16:23 UTC",
-      "task_id": "songs_01",
-      "team": "songs",
-      "language": "en",
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 9,
+          "agent_id": 2,
+          "role": "qa",
           "score": 88,
           "pass": true,
-          "reason": "Strong, complete children’s song with engaging imagery and sensory details, though minor lyrical tweaks could enhance clarity and consistency.",
-          "fixes": "1. Replace the chorus line \"Dance with stars, oh what a tease!\" with a more child‑friendly version such as \"Dance with stars, feel the glow!\" 2. Tighten the bridge by adding a concrete sensory image (e.g., \"the salty scent of the sea in the breeze\") to reinforce the scene. 3. Ensure rhyme consistency in the bridge by aligning the end words of each line."
+          "reason": "Well‑structured, comprehensive guide with actionable tips"
         },
         {
           "agent_id": 3,
+          "role": "compliance",
           "score": 95,
           "pass": true,
-          "reason": "Original lyrics with no detectable copyrighted similarity, safe and age‑appropriate content for children.",
-          "fixes": "None"
-        },
-        {
-          "agent_id": 19,
-          "score": 95,
-          "pass": true,
-          "reason": "Original content, no policy violations, AI disclosure provided.",
-          "fixes": ""
+          "reason": "No false claims, no medical/legal/financial promises, no copyright violations, AI disclosure present"
         }
       ],
-      "approvals": 3,
       "approved": true,
-      "audit_note": "تقييمات مستقلة طبيعية",
-      "output_path": "outputs/songs_01/content.md"
-    },
-    {
-      "timestamp_utc": "2026-12-21 08:14 UTC",
-      "task_id": "kdp_01",
-      "team": "kdp",
-      "language": "en",
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 15,
-          "score": 88,
-          "pass": true,
-          "reason": "The book is well‑structured, engaging, and mostly complete with clear sensory cues, but could benefit from richer sensory details and slightly more vivid illustration descriptions to reach an exemplary level.",
-          "fixes": ""
-        },
-        {
-          "agent_id": 3,
-          "score": 95,
-          "pass": true,
-          "reason": "The manuscript is original, contains no copyrighted material, is safe for children, and is appropriate for the 4‑8 age range.",
-          "fixes": ""
-        },
-        {
-          "agent_id": 19,
-          "score": 100,
-          "pass": true,
-          "reason": "The proposed content is original, non‑disallowed, and includes a clear AI disclosure. No policy or IP issues detected.",
-          "fixes": ""
-        }
-      ],
-      "approvals": 3,
-      "approved": true,
-      "audit_note": "تقييمات مستقلة طبيعية",
-      "output_path": "outputs/kdp_01/content.md"
-    },
-    {
-      "timestamp_utc": "2026-12-21 21:47 UTC",
-      "task_id": "marketing_01",
-      "team": "marketing",
-      "language": "en",
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 18,
-          "score": 92,
-          "pass": true,
-          "reason": "Comprehensive, engaging, sensory-rich, fully organic plan",
-          "fixes": "Consider adding KPI metrics and a more granular posting schedule per platform for clearer execution."
-        },
-        {
-          "agent_id": 19,
-          "score": 90,
-          "pass": true,
-          "reason": "The plan is original, contains no copyrighted text, is safe for all audiences, and is age-appropriate.",
-          "fixes": "None"
-        },
-        {
-          "agent_id": 21,
-          "score": 90,
-          "pass": true,
-          "reason": "The plan is original, contains no disallowed content, and respects intellectual property rights. No policy violations detected.",
-          "fixes": "None"
-        }
-      ],
-      "approvals": 3,
-      "approved": true,
-      "audit_note": "تقييمات مستقلة طبيعية",
-      "output_path": "outputs/marketing_01/content.md",
-      "youtube_video_id": null
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/how-to-score-the-best-knicks-vs-cavaliers-tickets-a-complete.html",
+      "slug": "how-to-score-the-best-knicks-vs-cavaliers-tickets-a-complete",
+      "opportunities_used": [
+        "knicks vs cavaliers",
+        "blues vs panthers",
+        "blue jackets vs flyers"
+      ]
     }
   ],
   "seen_signatures": [
-    "e309192b187962af",
-    "5260c8b6592e2adb",
-    "7f3e6f05173c9c30",
-    "66da15696a8abdfb"
-  ],
-  "evaluated_agents": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    9,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    21,
-    22
+    "75996ff923b2d778"
   ],
   "agent_scores": {
-    "1": 100,
-    "2": 65,
+    "1": 95,
+    "2": 88,
     "3": 95,
     "4": 100,
-    "5": 95,
-    "6": 90,
-    "7": 95,
+    "5": 100,
+    "6": 100,
+    "7": 100,
     "8": 100,
-    "9": 88,
-    "10": 100,
-    "11": 100,
-    "12": 100,
-    "13": 100,
-    "14": 95,
-    "15": 88,
-    "16": 100,
-    "17": 95,
-    "18": 92,
-    "19": 90,
-    "20": 100,
-    "21": 90,
-    "22": 100
-  },
-  "content_lang": "en"
+    "9": 100,
+    "10": 100
+  }
 }

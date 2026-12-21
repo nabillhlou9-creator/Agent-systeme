@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nabillhlou9-creator.github.io/Agent-systeme/sitemap.xml
