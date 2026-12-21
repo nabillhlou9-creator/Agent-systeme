@@ -8,7 +8,7 @@
       "published_utc": "2026-12-20"
     }
   ],
-  "next_index": 3,
+  "next_index": 4,
   "history": [
     {
       "timestamp_utc": "2026-12-20 15:58 UTC",
@@ -109,11 +109,46 @@
       "approved": true,
       "audit_note": "تقييمات مستقلة طبيعية",
       "output_path": "outputs/songs_01/content.md"
+    },
+    {
+      "timestamp_utc": "2026-12-21 08:14 UTC",
+      "task_id": "kdp_01",
+      "team": "kdp",
+      "language": "en",
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 15,
+          "score": 88,
+          "pass": true,
+          "reason": "The book is well‑structured, engaging, and mostly complete with clear sensory cues, but could benefit from richer sensory details and slightly more vivid illustration descriptions to reach an exemplary level.",
+          "fixes": ""
+        },
+        {
+          "agent_id": 3,
+          "score": 95,
+          "pass": true,
+          "reason": "The manuscript is original, contains no copyrighted material, is safe for children, and is appropriate for the 4‑8 age range.",
+          "fixes": ""
+        },
+        {
+          "agent_id": 19,
+          "score": 100,
+          "pass": true,
+          "reason": "The proposed content is original, non‑disallowed, and includes a clear AI disclosure. No policy or IP issues detected.",
+          "fixes": ""
+        }
+      ],
+      "approvals": 3,
+      "approved": true,
+      "audit_note": "تقييمات مستقلة طبيعية",
+      "output_path": "outputs/kdp_01/content.md"
     }
   ],
   "seen_signatures": [
     "e309192b187962af",
-    "5260c8b6592e2adb"
+    "5260c8b6592e2adb",
+    "7f3e6f05173c9c30"
   ],
   "evaluated_agents": [
     1,
@@ -124,6 +159,9 @@
     6,
     7,
     9,
+    13,
+    14,
+    15,
     19,
     21,
     22
@@ -142,12 +180,12 @@
     "11": 100,
     "12": 100,
     "13": 100,
-    "14": 100,
-    "15": 100,
+    "14": 95,
+    "15": 88,
     "16": 100,
     "17": 100,
     "18": 100,
-    "19": 95,
+    "19": 100,
     "20": 100,
     "21": 100,
     "22": 100

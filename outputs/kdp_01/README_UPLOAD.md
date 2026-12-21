@@ -1,6 +1,10 @@
-# حزمة الرفع اليدوي — kdp_01
+# Upload Package — kdp_01 (English)
 
-- الوجهة: Amazon KDP (يدوي)
-- الملفات: content.md + seo_pack.json + metadata.json
-- يجب الإفصاح عن استخدام الذكاء الاصطناعي عند الرفع.
-- بعد الرفع: سجل الرابط في state/published.json.
+- Title: Title: The Whispering Willow’s Secret
+- Target: Amazon KDP (manual)
+- DOCX: ready
+- Image: cover_book.png
+- Audio: not available
+- Video: not available
+- AI disclosure is mandatory when uploading.
+- After uploading, record the link in state/published.json

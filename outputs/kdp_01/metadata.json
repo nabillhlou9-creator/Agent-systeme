@@ -1,9 +1,19 @@
 {
   "task_id": "kdp_01",
   "team": "kdp",
+  "language": "en",
+  "title": "Title: The Whispering Willow’s Secret",
   "approved_3_of_3": true,
-  "upload_target": "Amazon KDP (يدوي)",
+  "upload_target": "Amazon KDP (manual)",
   "manual_upload_required": true,
   "ai_disclosure_required": true,
-  "created_utc": "2026-12-20 15:43 UTC"
+  "files": {
+    "content_md": "content.md",
+    "manuscript_docx": "manuscript.docx",
+    "cover_image": "cover_book.png",
+    "audio": null,
+    "video": null,
+    "seo_pack": "seo_pack.json"
+  },
+  "created_utc": "2026-12-21 08:14 UTC"
 }
