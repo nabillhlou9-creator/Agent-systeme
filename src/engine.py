@@ -1,126 +1,124 @@
 import os
-import json
 import re
+import json
 import time
 import hashlib
 import smtplib
-import subprocess
+import imaplib
+import email
+import html as html_lib
 import urllib.request
-import urllib.error
-import urllib.parse
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from email.header import decode_header
 from email.mime.text import MIMEText
+from datetime import datetime, timezone
 
 STATE_PATH = "state/state.json"
-PUBLISHED_PATH = "state/published.json"
-OUTPUTS_DIR = "outputs"
+ARTICLES_REG = "state/articles.json"
+REVENUE_PATH = "state/revenue.json"
+DOCS_DIR = "docs"
+ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
+SYSTEM_VERSION = "autosite_v2"
 
-CONTENT_LANG = "en"
 LLM_DELAY_SECONDS = 2
-MAX_RETRIES_PER_MODEL = 2
+MAX_ATTEMPTS = 2
 
 AGENTS = {
-    1: {"name": "باحث سوق الرعب", "team": "horror", "approve": False},
-    2: {"name": "كاتب قصص الرعب", "team": "horror", "approve": False},
-    3: {"name": "منتج ومقيّم جودة الرعب", "team": "horror", "approve": True},
-    4: {"name": "باحث أفكار الأطفال", "team": "kids", "approve": False},
-    5: {"name": "كاتب سيناريوهات الأطفال", "team": "kids", "approve": False},
-    6: {"name": "منتج ومقيّم جودة الأطفال", "team": "kids", "approve": True},
-    7: {"name": "مستكشف وكاتب أغاني الأطفال", "team": "songs", "approve": False},
-    8: {"name": "منتج Suno", "team": "songs", "approve": False},
-    9: {"name": "مراجع الجودة الصوتية والأصالة", "team": "songs", "approve": True},
-    10: {"name": "مجهز حزمة التوزيع", "team": "distribution", "approve": False},
-    11: {"name": "ناشر DistroKid", "team": "distribution", "approve": False},
-    12: {"name": "محلل استماع DistroKid", "team": "distribution", "approve": True},
-    13: {"name": "باحث فرص KDP", "team": "kdp", "approve": False},
-    14: {"name": "مؤلف ومصمم KDP", "team": "kdp", "approve": False},
-    15: {"name": "مدقق جودة KDP", "team": "kdp", "approve": True},
-    16: {"name": "محسّن SEO والتسويق", "team": "marketing", "approve": False},
-    17: {"name": "مدير التسويق العضوي", "team": "marketing", "approve": False},
-    18: {"name": "محلل النمو والأرباح", "team": "marketing", "approve": True},
-    19: {"name": "مراقب الامتثال والملكية (Veto)", "team": "oversight", "approve": True},
-    20: {"name": "مهندس الأتمتة", "team": "oversight", "approve": False},
-    21: {"name": "المدقق المستقل", "team": "oversight", "approve": True},
-    22: {"name": "المدير العام", "team": "executive", "approve": True},
+    1: {"name": "Agent 1 - Buying Guides Producer", "role": "producer"},
+    2: {"name": "Agent 2 - Buying Guides QA", "role": "qa"},
+    3: {"name": "Agent 3 - Buying Guides Compliance", "role": "compliance"},
+    4: {"name": "Agent 4 - Comparisons Producer", "role": "producer"},
+    5: {"name": "Agent 5 - Comparisons QA", "role": "qa"},
+    6: {"name": "Agent 6 - Comparisons Compliance", "role": "compliance"},
+    7: {"name": "Agent 7 - Top Lists Producer", "role": "producer"},
+    8: {"name": "Agent 8 - Top Lists QA", "role": "qa"},
+    9: {"name": "Agent 9 - Top Lists Compliance", "role": "compliance"},
+    10: {"name": "Agent 10 - Trend Hunter + Revenue Watcher + Manager", "role": "manager"},
 }
 
-TASKS = [
+PROJECTS = [
     {
-        "id": "kids_01",
-        "team": "kids",
-        "researcher": 4,
-        "producer": 5,
-        "reviewers": [6, 9, 19],
-        "query": "educational stories for kids youtube",
-        "brief": "An original English educational kids YouTube episode: original characters, one clear learning objective, 4 complete, safe, engaging scenes with dialogue and visual descriptions.",
-        "upload_target": "YouTube Kids",
-        "voice": "en-US-AnaNeural",
-        "made_for_kids": True,
+        "id": "p1_guides",
+        "domain": "SEO Product Reviews and Buying Guides",
+        "agents": {"producer": 1, "qa": 2, "compliance": 3},
+        "brief": (
+            "Write a 900+ word SEO buying-guide article in English targeting a high-buyer-intent keyword "
+            "related to one of the trending topics. Structure: Title, 3-5 H2 sections, at least one H3, "
+            "FAQ section with 3 questions. Include a clear recommendation and mention where to buy. "
+            "Be specific, useful, and original. No false claims."
+        ),
     },
     {
-        "id": "horror_01",
-        "team": "horror",
-        "researcher": 1,
-        "producer": 2,
-        "reviewers": [3, 9, 19],
-        "query": "creepy horror stories youtube trending",
-        "brief": "An original English short horror story for YouTube: strong title, hook, 5 detailed scenes with suspense, dialogue, sensory details, and a chilling ending.",
-        "upload_target": "YouTube",
-        "voice": "en-US-GuyNeural",
-        "made_for_kids": False,
+        "id": "p2_comparisons",
+        "domain": "X vs Y Comparison Articles",
+        "agents": {"producer": 4, "qa": 5, "compliance": 6},
+        "brief": (
+            "Write an 800+ word English comparison article: X vs Y for two real popular products or services "
+            "related to a trending topic. Include: intro, comparison table as text, pros and cons of each, "
+            "which one to pick and for whom, verdict. Be factual, no false claims, no brand bashing."
+        ),
     },
     {
-        "id": "songs_01",
-        "team": "songs",
-        "researcher": 7,
-        "producer": 7,
-        "reviewers": [9, 3, 19],
-        "query": "popular kids nursery songs youtube",
-        "brief": "An original English kids song: title, Suno style (Genre, BPM, Key, Mood, Instruments), and complete structured lyrics (Verse 1, Chorus, Verse 2, Chorus, Bridge, Final Chorus).",
-        "upload_target": "Suno then DistroKid",
-        "voice": "en-US-AnaNeural",
-        "made_for_kids": True,
-    },
-    {
-        "id": "kdp_01",
-        "team": "kdp",
-        "researcher": 13,
-        "producer": 14,
-        "reviewers": [15, 3, 19],
-        "query": "best selling children books amazon kdp",
-        "brief": "An original complete English children's book for Amazon KDP: title, 8 short pages (text + illustration description per page), and a marketing description.",
-        "upload_target": "Amazon KDP",
-        "voice": "en-US-JennyNeural",
-        "made_for_kids": True,
-    },
-    {
-        "id": "marketing_01",
-        "team": "marketing",
-        "researcher": 16,
-        "producer": 17,
-        "reviewers": [18, 19, 21],
-        "query": "organic youtube growth SEO strategy",
-        "brief": "An original English SEO and organic marketing plan: titles, descriptions, keywords, and a 100% organic promotion schedule with zero fake engagement.",
-        "upload_target": "Organic platforms",
-        "voice": "en-US-GuyNeural",
-        "made_for_kids": False,
+        "id": "p3_lists",
+        "domain": "Top 10 Best Tools and Resources Lists",
+        "agents": {"producer": 7, "qa": 8, "compliance": 9},
+        "brief": (
+            "Write an 800+ word English listicle: Top 10 Best Tools, Apps, or Resources for a specific audience. "
+            "Each item: name, short description, key features, who it is for, price range approximate. "
+            "End with a short verdict and recommendation. No false claims."
+        ),
     },
 ]
 
-GROQ_MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
-GEMINI_MODELS = ["gemini-flash-latest"]
+ROLE_INSTRUCTIONS = {
+    "producer": (
+        "You are the Producer Agent. Write in natural, native English. "
+        "Start with 'Title: <article title>' on line 1. "
+        "Then 'Description: <meta description max 160 chars>' on line 2. "
+        "Then the full article body with markdown headings (## H2, ### H3) and paragraphs. "
+        "End with the exact line: AI Disclosure: Yes"
+    ),
+    "qa": (
+        "You are an independent QA Reviewer. Evaluate clarity, structure, buyer intent, usefulness, "
+        "completeness, and readability. Score 0-100. Award 85+ only for genuinely strong publish-ready articles. "
+        "Reply ONLY valid JSON: {\"score\": 0-100, \"pass\": true, \"reason\": \"short reason\"}"
+    ),
+    "compliance": (
+        "You are an independent Compliance Reviewer. Check: no false claims, no medical/legal/financial promises, "
+        "no copyright violations, no fabricated facts, and AI disclosure present. "
+        "Reply ONLY valid JSON: {\"score\": 0-100, \"pass\": true, \"reason\": \"short reason\"}"
+    ),
+}
+
+REVENUE_SENDERS = [
+    "gumroad", "paypal", "stripe", "payhip", "etsy", "amazon", "kdp",
+    "aliexpress", "hotmart", "clickbank", "awin", "impact", "cj", "shareasale",
+    "distrokid", "wise", "bank", "cih", "attijari", "affiliate", "commission"
+]
+
+REVENUE_KEYWORDS = [
+    "sale", "new sale", "payment received", "payout", "commission", "you earned",
+    "royalty", "order", "paid", "invoice paid", "affiliate", "referral",
+    "virement", "paiement", "vente", "earning"
+]
 
 
 def default_state():
     return {
-        "content_lang": CONTENT_LANG,
-        "next_index": 0,
+        "system_version": SYSTEM_VERSION,
+        "next_project_index": 0,
         "history": [],
         "seen_signatures": [],
-        "evaluated_agents": [],
-        "agent_scores": {str(i): 100 for i in AGENTS},
+        "agent_scores": {str(i): 100 for i in range(1, 11)},
     }
+
+
+def default_revenue():
+    return {"seen_message_ids": [], "sales": [], "last_checked_utc": None}
+
+
+def default_articles():
+    return {"articles": []}
 
 
 def load_json(path, default):
@@ -141,27 +139,14 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def post_json(url, payload, headers, timeout=40):
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        retry_after = e.headers.get("Retry-After") if e.headers else None
-        if e.code == 429 and retry_after:
-            try:
-                time.sleep(min(int(retry_after), 25))
-            except Exception:
-                time.sleep(8)
-        raise
-
-
-def call_groq(prompt):
-    key = os.environ["GROQ_API_KEY"].strip()
+def call_llm_groq(prompt):
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("No GROQ_API_KEY")
+    models = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
     last_error = None
-    for model in GROQ_MODELS:
-        for attempt in range(1, MAX_RETRIES_PER_MODEL + 1):
+    for model in models:
+        for attempt in range(1, 3):
             try:
                 url = "https://api.groq.com/openai/v1/chat/completions"
                 payload = {
@@ -169,12 +154,19 @@ def call_groq(prompt):
                     "temperature": 0.55,
                     "messages": [{"role": "user", "content": prompt}],
                 }
-                headers = {
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {key}",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/11.0)",
-                }
-                res = post_json(url, payload, headers, timeout=40)
+                data = json.dumps(payload).encode("utf-8")
+                req = urllib.request.Request(
+                    url,
+                    data=data,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {key}",
+                        "User-Agent": "Mozilla/5.0 (AutoSite/2.0)",
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
                 text = res["choices"][0]["message"]["content"]
                 if text and text.strip():
                     print(f"Groq OK ({model})")
@@ -186,22 +178,32 @@ def call_groq(prompt):
     raise RuntimeError(f"All Groq failed: {last_error}")
 
 
-def call_gemini(prompt):
-    key = os.environ["GEMINI_API_KEY"].strip()
+def call_llm_gemini(prompt):
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("No GEMINI_API_KEY")
+    models = ["gemini-flash-latest", "gemini-2.0-flash"]
     last_error = None
-    for model in GEMINI_MODELS:
-        for attempt in range(1, MAX_RETRIES_PER_MODEL + 1):
+    for model in models:
+        for attempt in range(1, 3):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
                     "generationConfig": {"temperature": 0.55},
                 }
-                headers = {
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/11.0)",
-                }
-                res = post_json(url, payload, headers, timeout=40)
+                data = json.dumps(payload).encode("utf-8")
+                req = urllib.request.Request(
+                    url,
+                    data=data,
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "Mozilla/5.0 (AutoSite/2.0)",
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
                 text = res["candidates"][0]["content"]["parts"][0]["text"]
                 if text and text.strip():
                     print(f"Gemini OK ({model})")
@@ -209,44 +211,46 @@ def call_gemini(prompt):
             except Exception as e:
                 print(f"Gemini failed ({model}): {e}")
                 last_error = e
-                time.sleep(5 * attempt)
+                time.sleep(4 * attempt)
     raise RuntimeError(f"All Gemini failed: {last_error}")
 
 
 def ask_llm(prompt):
     time.sleep(LLM_DELAY_SECONDS)
     try:
-        return call_groq(prompt)
+        return call_llm_groq(prompt)
     except Exception as e:
         print("Switching to Gemini:", e)
-    return call_gemini(prompt)
+    return call_llm_gemini(prompt)
 
 
-def fetch_web_context(query):
+def fetch_rss(url, limit=5):
     items = []
     try:
-        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (AutoSite/2.0)"})
         with urllib.request.urlopen(req, timeout=15) as resp:
-            xml_data = resp.read()
-        root = ET.fromstring(xml_data)
-        for item in root.findall(".//item")[:6]:
+            data = resp.read()
+        root = ET.fromstring(data)
+        for item in root.findall(".//item")[:limit]:
             title = item.findtext("title") or ""
-            if title:
-                items.append(title.strip())
+            if title.strip():
+                items.append({"title": title.strip()[:140], "source": url.split("/")[2]})
     except Exception as e:
-        print("RSS failed:", e)
-    if not items:
-        try:
-            url = "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch=" + urllib.parse.quote(query)
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            for row in data.get("query", {}).get("search", []):
-                items.append(row.get("title", ""))
-        except Exception as e:
-            print("Wiki failed:", e)
+        print("RSS error:", url, e)
     return items
+
+
+def hunt_traffic_opportunities():
+    sources = [
+        "https://trends.google.com/trending/rss?geo=US",
+        "https://www.producthunt.com/feed",
+        "https://hnrss.org/frontpage",
+        "https://news.google.com/rss/search?q=best+tools+buy+guide+2026&hl=en-US&gl=US&ceid=US:en",
+    ]
+    opps = []
+    for url in sources:
+        opps.extend(fetch_rss(url, limit=4))
+    return opps[:12]
 
 
 def extract_json(text):
@@ -267,289 +271,6 @@ def build_signature(text):
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
 
 
-def generate_docx(text, out_path, title):
-    try:
-        from docx import Document
-        doc = Document()
-        doc.add_heading(title, level=0)
-        for para in text.split("\n"):
-            doc.add_paragraph(para)
-        doc.save(out_path)
-        return True
-    except Exception as e:
-        print("DOCX failed:", e)
-        return False
-
-
-def make_cover_image(title, team, out_path):
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-
-        if team in ("songs", "distribution"):
-            size = (3000, 3000)
-            top_c, bottom_c = (30, 20, 80), (120, 40, 140)
-            accent = (255, 220, 80)
-        elif team == "kdp":
-            size = (1600, 2560)
-            top_c, bottom_c = (255, 245, 230), (240, 220, 190)
-            accent = (60, 90, 160)
-        else:
-            size = (1280, 720)
-            top_c, bottom_c = (10, 10, 25), (40, 10, 50)
-            accent = (255, 80, 80)
-
-        img = Image.new("RGB", size, top_c)
-        draw = ImageDraw.Draw(img)
-        w, h = size
-        for y in range(h):
-            ratio = y / h
-            r = int(top_c[0] * (1 - ratio) + bottom_c[0] * ratio)
-            g = int(top_c[1] * (1 - ratio) + bottom_c[1] * ratio)
-            b = int(top_c[2] * (1 - ratio) + bottom_c[2] * ratio)
-            draw.line([(0, y), (w, y)], fill=(r, g, b))
-
-        draw.rectangle([w * 0.05, h * 0.05, w * 0.95, h * 0.95], outline=accent, width=max(6, w // 150))
-        draw.ellipse([w * 0.72, h * 0.12, w * 0.88, h * 0.28], fill=accent)
-
-        font_paths = [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        ]
-        font_size = int(min(size) * 0.065)
-        font = ImageFont.load_default()
-        for fp in font_paths:
-            if os.path.exists(fp):
-                try:
-                    font = ImageFont.truetype(fp, font_size)
-                    break
-                except Exception:
-                    pass
-
-        text_title = title[:60]
-        bbox = draw.textbbox((0, 0), text_title, font=font)
-        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        tx = (w - tw) / 2
-        ty = (h - th) / 2 - h * 0.05
-        draw.rectangle(
-            [tx - 30, ty - 20, tx + tw + 30, ty + th + 20],
-            fill=(0, 0, 0) if team != "kdp" else (255, 255, 255),
-        )
-        draw.text((tx, ty), text_title, fill=accent if team == "kdp" else (255, 255, 255), font=font)
-
-        small_font_size = int(font_size * 0.45)
-        small_font = ImageFont.load_default()
-        for fp in font_paths:
-            if os.path.exists(fp):
-                try:
-                    small_font = ImageFont.truetype(fp, small_font_size)
-                    break
-                except Exception:
-                    pass
-        tag = "AI-Assisted Original" if team != "kdp" else "Amazon KDP Edition"
-        draw.text((w * 0.08, h * 0.88), tag, fill=accent, font=small_font)
-
-        img.save(out_path)
-        return True
-    except Exception as e:
-        print("Cover failed:", e)
-        return False
-
-
-def generate_voiceover(text, out_mp3, voice):
-    try:
-        clean = re.sub(r"[#*_`>]", "", text)[:2500]
-        cmd = ["edge-tts", "--voice", voice, "--text", clean, "--write-media", out_mp3]
-        subprocess.run(cmd, check=True, timeout=120)
-        return os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000
-    except Exception as e:
-        print("TTS failed:", e)
-        return False
-
-
-def build_mp4(image_path, audio_path, out_mp4):
-    try:
-        cmd = [
-            "ffmpeg", "-y", "-loop", "1", "-i", image_path, "-i", audio_path,
-            "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac", "-b:a", "128k",
-            "-pix_fmt", "yuv420p", "-shortest", out_mp4
-        ]
-        subprocess.run(cmd, check=True, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 10000
-    except Exception as e:
-        print("MP4 failed:", e)
-        return False
-
-
-def upload_to_youtube(video_path, thumb_path, title, description, tags, made_for_kids):
-    client_id = (os.environ.get("YOUTUBE_CLIENT_ID") or "").strip()
-    client_secret = (os.environ.get("YOUTUBE_CLIENT_SECRET") or "").strip()
-    refresh_token = (os.environ.get("YOUTUBE_REFRESH_TOKEN") or "").strip()
-
-    if not (client_id and client_secret and refresh_token):
-        return None, "No YouTube OAuth secrets"
-
-    try:
-        from google.oauth2.credentials import Credentials
-        from google.auth.transport.requests import Request
-        from googleapiclient.discovery import build
-        from googleapiclient.http import MediaFileUpload
-
-        creds = Credentials(
-            None,
-            refresh_token=refresh_token,
-            token_uri="https://oauth2.googleapis.com/token",
-            client_id=client_id,
-            client_secret=client_secret,
-            scopes=["https://www.googleapis.com/auth/youtube.upload"],
-        )
-        creds.refresh(Request())
-        youtube = build("youtube", "v3", credentials=creds)
-
-        cat_id = "27" if made_for_kids else "24"
-        body = {
-            "snippet": {
-                "title": title[:100],
-                "description": description[:5000],
-                "tags": [str(t)[:40] for t in tags][:15],
-                "categoryId": cat_id,
-            },
-            "status": {
-                "privacyStatus": "private",
-                "selfDeclaredMadeForKids": bool(made_for_kids),
-            },
-        }
-        media = MediaFileUpload(video_path, chunksize=-1, resumable=True)
-        insert_request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-        response = insert_request.execute()
-        video_id = response.get("id")
-        if not video_id:
-            return None, "Upload returned no video ID"
-
-        thumb_err = None
-        if thumb_path and os.path.exists(thumb_path):
-            try:
-                youtube.thumbnails().set(videoId=video_id, media_body=thumb_path).execute()
-            except Exception as te:
-                thumb_err = str(te)
-                print("Thumbnail upload failed:", te)
-
-        note = f"Uploaded private: https://youtu.be/{video_id}"
-        if thumb_err:
-            note += f" | thumbnail warn: {thumb_err}"
-        return video_id, note
-
-    except Exception as e:
-        print("YouTube upload failed:", e)
-        return None, str(e)
-
-
-def build_package(task, draft, title):
-    pkg_dir = os.path.join(OUTPUTS_DIR, task["id"])
-    os.makedirs(pkg_dir, exist_ok=True)
-
-    with open(os.path.join(pkg_dir, "content.md"), "w", encoding="utf-8") as f:
-        f.write(draft)
-
-    first_line = ""
-    for line in draft.split("\n"):
-        if line.strip():
-            first_line = re.sub(r"[#*_`]", "", line.strip())
-            break
-    final_title = (title or first_line or task["id"])[:70]
-
-    seo = {
-        "title": final_title,
-        "description": task["brief"][:180],
-        "tags": [task["team"], "english", "original", "ai-assisted"],
-        "keywords": [task["team"], "original content", "ai disclosure"],
-    }
-    save_json(os.path.join(pkg_dir, "seo_pack.json"), seo)
-
-    docx_ok = generate_docx(draft, os.path.join(pkg_dir, "manuscript.docx"), final_title)
-
-    if task["team"] in ("songs", "distribution"):
-        img_name = "cover_3000.png"
-    elif task["team"] == "kdp":
-        img_name = "cover_book.png"
-    else:
-        img_name = "thumbnail_1280x720.png"
-    img_ok = make_cover_image(final_title, task["team"], os.path.join(pkg_dir, img_name))
-
-    audio_name = None
-    video_name = None
-    if task["team"] in ("horror", "kids"):
-        voice = task.get("voice", "en-US-GuyNeural")
-        audio_name = "voiceover.mp3"
-        audio_ok = generate_voiceover(draft, os.path.join(pkg_dir, audio_name), voice)
-        if not audio_ok:
-            audio_name = None
-        if img_ok and audio_name:
-            video_name = "video.mp4"
-            video_ok = build_mp4(
-                os.path.join(pkg_dir, img_name),
-                os.path.join(pkg_dir, audio_name),
-                os.path.join(pkg_dir, video_name),
-            )
-            if not video_ok:
-                video_name = None
-
-    if task["team"] == "songs":
-        with open(os.path.join(pkg_dir, "suno_style.txt"), "w", encoding="utf-8") as f:
-            f.write("English kids pop, cheerful, C Major, 90 BPM, acoustic instruments, warm vocals")
-        with open(os.path.join(pkg_dir, "suno_lyrics.txt"), "w", encoding="utf-8") as f:
-            f.write(draft)
-
-    yt_id = None
-    yt_note = None
-    if video_name and task["team"] in ("horror", "kids"):
-        yt_id, yt_note = upload_to_youtube(
-            os.path.join(pkg_dir, video_name),
-            os.path.join(pkg_dir, img_name) if img_ok else None,
-            final_title,
-            seo["description"],
-            seo["tags"],
-            bool(task.get("made_for_kids", False)),
-        )
-
-    meta = {
-        "task_id": task["id"],
-        "team": task["team"],
-        "language": "en",
-        "title": final_title,
-        "approved_3_of_3": True,
-        "upload_target": task["upload_target"],
-        "manual_upload_required": True,
-        "ai_disclosure_required": True,
-        "youtube_video_id": yt_id,
-        "youtube_note": yt_note,
-        "files": {
-            "content_md": "content.md",
-            "manuscript_docx": "manuscript.docx" if docx_ok else None,
-            "cover_image": img_name if img_ok else None,
-            "audio": audio_name,
-            "video": video_name,
-            "seo_pack": "seo_pack.json",
-        },
-        "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-    }
-    save_json(os.path.join(pkg_dir, "metadata.json"), meta)
-
-    with open(os.path.join(pkg_dir, "README_UPLOAD.md"), "w", encoding="utf-8") as f:
-        f.write(
-            f"# Upload Package — {task['id']} (English)\n\n"
-            f"- Title: {final_title}\n"
-            f"- Target: {task['upload_target']}\n"
-            f"- DOCX: {'ready' if docx_ok else 'not available'}\n"
-            f"- Image: {img_name if img_ok else 'not available'}\n"
-            f"- Audio: {audio_name if audio_name else 'not available'}\n"
-            f"- Video: {video_name if video_name else 'not available'}\n"
-            f"- YouTube: {yt_note if yt_note else 'not uploaded'}\n"
-            "- AI disclosure is mandatory when uploading.\n"
-        )
-
-    return f"{pkg_dir}/content.md", final_title, img_name if img_ok else None, docx_ok, audio_name, video_name, yt_id, yt_note
-
-
 def send_email(subject, body):
     sender = os.environ["GMAIL_USER"].strip()
     password = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
@@ -562,254 +283,400 @@ def send_email(subject, body):
         server.sendmail(sender, sender, msg.as_string())
 
 
+def check_revenue_in_gmail():
+    user = os.environ["GMAIL_USER"].strip()
+    password = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
+    rev = load_json(REVENUE_PATH, default_revenue())
+    seen_ids = set(rev.get("seen_message_ids", []))
+    new_sales = []
+    try:
+        mail = imaplib.IMAP4_SSL("imap.gmail.com", 993)
+        mail.login(user, password)
+        mail.select("INBOX")
+        status, messages = mail.search(None, "(UNSEEN)")
+        if status != "OK":
+            return new_sales, rev
+        msg_ids = messages[0].split()
+        for num in msg_ids[-20:]:
+            status, data = mail.fetch(num, "(RFC822)")
+            if status != "OK":
+                continue
+            msg = email.message_from_bytes(data[0][1])
+            message_id = msg.get("Message-ID", str(num))
+            if message_id in seen_ids:
+                continue
+            subject_raw, encoding = decode_header(msg.get("Subject", ""))[0]
+            if isinstance(subject_raw, bytes):
+                subject = subject_raw.decode(encoding or "utf-8", errors="ignore")
+            else:
+                subject = str(subject_raw)
+            sender = str(msg.get("From", ""))
+            combined = (subject + " " + sender).lower()
+            if any(s in combined for s in REVENUE_SENDERS) and any(k in combined for k in REVENUE_KEYWORDS):
+                sale = {
+                    "message_id": message_id,
+                    "from": sender,
+                    "subject": subject,
+                    "detected_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+                }
+                new_sales.append(sale)
+                rev.setdefault("sales", []).append(sale)
+            seen_ids.add(message_id)
+        rev["seen_message_ids"] = list(seen_ids)[-200:]
+        rev["last_checked_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        save_json(REVENUE_PATH, rev)
+        mail.logout()
+    except Exception as e:
+        print("IMAP error:", e)
+    return new_sales, rev
+
+
+def slugify(text):
+    s = re.sub(r"[^a-zA-Z0-9\s-]", "", text.lower())
+    s = re.sub(r"\s+", "-", s.strip())
+    s = re.sub(r"-+", "-", s).strip("-")
+    return s[:60] or f"article-{int(time.time())}"
+
+
+def md_to_html(md):
+    lines = md.split("\n")
+    out = []
+    para = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if para:
+                out.append("<p>" + " ".join(para) + "</p>")
+                para = []
+            continue
+        if stripped.startswith("### "):
+            if para:
+                out.append("<p>" + " ".join(para) + "</p>")
+                para = []
+            out.append(f"<h3>{html_lib.escape(stripped[4:])}</h3>")
+        elif stripped.startswith("## "):
+            if para:
+                out.append("<p>" + " ".join(para) + "</p>")
+                para = []
+            out.append(f"<h2>{html_lib.escape(stripped[3:])}</h2>")
+        elif stripped.startswith("# "):
+            if para:
+                out.append("<p>" + " ".join(para) + "</p>")
+                para = []
+            out.append(f"<h1>{html_lib.escape(stripped[2:])}</h1>")
+        else:
+            esc = html_lib.escape(stripped)
+            esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
+            para.append(esc)
+    if para:
+        out.append("<p>" + " ".join(para) + "</p>")
+    return "\n".join(out)
+
+
+def site_base_url():
+    env = os.environ.get("SITE_BASE_URL", "").strip()
+    if env:
+        return env.rstrip("/")
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if "/" in repo:
+        user, name = repo.split("/", 1)
+        return f"https://{user.lower()}.github.io/{name}"
+    return "https://example.github.io/auto-site"
+
+
+def article_page_html(title, description, body_html, affiliate_link, base_url, slug):
+    canonical = f"{base_url}/articles/{slug}.html"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{html_lib.escape(title)}</title>
+<meta name="description" content="{html_lib.escape(description[:160])}">
+<link rel="canonical" href="{canonical}">
+<style>
+body{{font-family:-apple-system,Arial,sans-serif;margin:0;background:#f8fafc;color:#0f172a;line-height:1.7}}
+header{{background:#0f172a;color:#fff;padding:16px 20px}}
+header a{{color:#fff;text-decoration:none;font-weight:bold}}
+main{{max-width:760px;margin:auto;padding:32px 20px;background:#fff}}
+h1{{font-size:2rem;color:#0f172a}}
+h2{{font-size:1.4rem;color:#1e293b;margin-top:2rem}}
+h3{{font-size:1.15rem;color:#334155}}
+.cta-box{{margin-top:2rem;padding:20px;background:#f0fdf4;border-radius:10px;text-align:center}}
+.cta{{display:inline-block;padding:14px 28px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:1.05rem}}
+.disclosure{{color:#64748b;font-size:0.85rem;margin-top:16px}}
+footer{{max-width:760px;margin:auto;padding:20px;text-align:center;color:#94a3b8;font-size:0.85rem}}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Back to all guides</a></header>
+<main>
+<h1>{html_lib.escape(title)}</h1>
+{body_html}
+<div class="cta-box">
+<a class="cta" href="{html_lib.escape(affiliate_link)}" target="_blank" rel="nofollow sponsored">See Best Offer</a>
+<p class="disclosure">Affiliate disclosure: we may earn a commission if you buy through this link. AI-assisted content.</p>
+</div>
+</main>
+<footer>AutoSite - AI-assisted original content</footer>
+</body>
+</html>"""
+
+
+def index_page_html(site_title, articles, base_url):
+    items = []
+    for a in sorted(articles, key=lambda x: x.get("date", ""), reverse=True):
+        items.append(
+            f'<li><a href="articles/{a["slug"]}.html">{html_lib.escape(a["title"])}</a>'
+            f'<p>{html_lib.escape(a.get("description", "")[:180])}</p></li>'
+        )
+    list_html = "\n".join(items) if items else "<li>No articles yet.</li>"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{html_lib.escape(site_title)}</title>
+<meta name="description" content="{html_lib.escape(site_title)} - honest buying guides, comparisons, and top lists.">
+<style>
+body{{font-family:-apple-system,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}}
+main{{max-width:800px;margin:auto;padding:40px 20px}}
+h1{{color:#facc15}}
+ul{{list-style:none;padding:0}}
+li{{padding:16px;border-bottom:1px solid #1e293b}}
+li a{{color:#facc15;font-weight:bold;text-decoration:none;font-size:1.15rem}}
+li p{{color:#94a3b8;margin:8px 0 0;font-size:0.9rem}}
+footer{{text-align:center;padding:20px;color:#64748b;font-size:0.85rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>{html_lib.escape(site_title)}</h1>
+<p style="color:#94a3b8">Honest buying guides, comparisons, and top lists. Updated automatically.</p>
+<ul>{list_html}</ul>
+</main>
+<footer>Affiliate disclosure: we may earn commissions. AI-assisted content.</footer>
+</body>
+</html>"""
+
+
+def sitemap_xml(base_url, articles):
+    urls = [f"<url><loc>{base_url}/</loc></url>"]
+    for a in articles:
+        urls.append(f"<url><loc>{base_url}/articles/{a['slug']}.html</loc></url>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>"
+    )
+
+
+def save_article(slug, title, description, body_html, affiliate_link, base_url):
+    os.makedirs(ARTICLES_DIR, exist_ok=True)
+    page = article_page_html(title, description, body_html, affiliate_link, base_url, slug)
+    with open(os.path.join(ARTICLES_DIR, f"{slug}.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+
+
+def rebuild_site(articles_reg, base_url):
+    site_title = os.environ.get("SITE_TITLE", "Smart Buyer Guides").strip() or "Smart Buyer Guides"
+    os.makedirs(DOCS_DIR, exist_ok=True)
+    with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(index_page_html(site_title, articles_reg.get("articles", []), base_url))
+    with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap_xml(base_url, articles_reg.get("articles", [])))
+    with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n")
+
+
+def parse_title_description(draft, fallback_title):
+    title = fallback_title
+    desc = ""
+    body_lines = []
+    for line in draft.split("\n"):
+        if line.strip().lower().startswith("title:"):
+            title = line.split(":", 1)[1].strip()[:90]
+        elif line.strip().lower().startswith("description:"):
+            desc = line.split(":", 1)[1].strip()[:180]
+        else:
+            body_lines.append(line)
+    return title, desc, "\n".join(body_lines)
+
+
+def run_project(project, state, opportunities, articles_reg, base_url, affiliate_link):
+    producer_id = project["agents"]["producer"]
+    qa_id = project["agents"]["qa"]
+    comp_id = project["agents"]["compliance"]
+
+    trend_text = "\n".join(f"- {o['title']} ({o['source']})" for o in opportunities[:6]) or "No trending topics."
+
+    print(f"=== {project['id']} | Agents {producer_id},{qa_id},{comp_id} ===")
+    prod_prompt = (
+        f"{ROLE_INSTRUCTIONS['producer']}\n\n"
+        f"Project: {project['domain']}\n"
+        f"Brief: {project['brief']}\n\n"
+        f"Trending topics to pick from:\n{trend_text}\n\n"
+        "Pick the topic with the highest buyer intent and write the full article."
+    )
+    draft = ask_llm(prod_prompt)
+    dedup_ok = build_signature(draft) not in state.get("seen_signatures", [])
+
+    attempt = 1
+    votes = []
+    approved = False
+
+    while attempt <= MAX_ATTEMPTS:
+        votes = []
+        for rev_id, role in [(qa_id, "qa"), (comp_id, "compliance")]:
+            rev_prompt = (
+                f"You are Agent {rev_id} ({AGENTS[rev_id]['name']}).\n"
+                f"{ROLE_INSTRUCTIONS[role]}\n\n"
+                f"Project: {project['domain']}\nArticle:\n{draft}\n\n"
+                "Reply ONLY valid JSON."
+            )
+            raw = ask_llm(rev_prompt)
+            parsed = extract_json(raw) or {}
+            try:
+                score = int(parsed.get("score", 0))
+            except Exception:
+                score = 0
+            passed = bool(parsed.get("pass", False)) and score >= 80
+            votes.append({
+                "agent_id": rev_id,
+                "role": role,
+                "score": score,
+                "pass": passed,
+                "reason": str(parsed.get("reason", ""))[:250],
+            })
+
+        approved = all(v["pass"] for v in votes) and dedup_ok
+        if approved or attempt == MAX_ATTEMPTS:
+            break
+
+        feedback = "\n".join(f"- Agent {v['agent_id']}: {v['reason']}" for v in votes if not v["pass"])
+        draft = ask_llm(
+            f"You are Agent {producer_id}. Fix these issues and return the complete final article:\n{feedback}\n\n{draft}"
+        )
+        attempt += 1
+
+    result = {
+        "project_id": project["id"],
+        "domain": project["domain"],
+        "agents": [producer_id, qa_id, comp_id],
+        "attempts": attempt,
+        "votes": votes,
+        "approved": approved,
+        "status": "APPROVED_3_OF_3" if approved else "REJECTED",
+        "published_url": None,
+        "slug": None,
+    }
+
+    if approved:
+        title, desc, body_md = parse_title_description(draft, project["domain"])
+        slug = slugify(title)
+        if any(a.get("slug") == slug for a in articles_reg.get("articles", [])):
+            slug = f"{slug}-{int(time.time())}"
+        body_html = md_to_html(body_md)
+        save_article(slug, title, desc, body_html, affiliate_link, base_url)
+        articles_reg.setdefault("articles", []).append({
+            "slug": slug,
+            "title": title,
+            "description": desc,
+            "project": project["id"],
+            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        })
+        save_json(ARTICLES_REG, articles_reg)
+        result["slug"] = slug
+        result["published_url"] = f"{base_url}/articles/{slug}.html"
+        state.setdefault("seen_signatures", []).append(build_signature(draft))
+
+    state["agent_scores"][str(producer_id)] = 95 if approved else 70
+    for v in votes:
+        state["agent_scores"][str(v["agent_id"])] = v["score"]
+
+    return result
+
+
 def run_cycle():
-    if os.path.exists("state/EMERGENCY_STOP"):
-        print("EMERGENCY_STOP detected.")
-        return
-
     state = load_json(STATE_PATH, default_state())
-    base = default_state()
-    for k, v in base.items():
-        if k not in state or state[k] is None:
-            state[k] = v
+    if state.get("system_version") != SYSTEM_VERSION:
+        state = default_state()
+    for i in range(1, 11):
+        state.setdefault("agent_scores", {}).setdefault(str(i), 100)
 
-    if state.get("content_lang") != CONTENT_LANG:
-        state["content_lang"] = CONTENT_LANG
-        state["next_index"] = 0
-        state["seen_signatures"] = []
+    articles_reg = load_json(ARTICLES_REG, default_articles())
+    base_url = site_base_url()
+    affiliate_link = os.environ.get("AFFILIATE_LINK", "").strip() or "https://example.com/REPLACE-WITH-YOUR-AFFILIATE-LINK"
 
-    if not isinstance(state.get("next_index"), int):
-        state["next_index"] = 0
-    if not isinstance(state.get("history"), list):
-        state["history"] = []
-    if not isinstance(state.get("seen_signatures"), list):
-        state["seen_signatures"] = []
-    if not isinstance(state.get("evaluated_agents"), list):
-        state["evaluated_agents"] = []
-    if not isinstance(state.get("agent_scores"), dict):
-        state["agent_scores"] = {str(i): 100 for i in AGENTS}
-    for i in range(1, 23):
-        state["agent_scores"].setdefault(str(i), 100)
+    new_sales, rev = check_revenue_in_gmail()
+    if new_sales:
+        alert = ["💰 دخلات فلوس/عمولات جديدة! 🎉", ""]
+        for s in new_sales:
+            alert.append(f"- {s['from']}\n  {s['subject']}\n  {s['detected_utc']}")
+        try:
+            send_email("💰 [Agent 10] فلوس جديدة!", "\n".join(alert))
+        except Exception as e:
+            print("Alert mail error:", e)
 
-    published = load_json(PUBLISHED_PATH, {"items": []})
-    if not isinstance(published, dict) or not isinstance(published.get("items"), list):
-        published = {"items": []}
+    opps = hunt_traffic_opportunities()
+    print(f"Traffic opportunities found: {len(opps)}")
 
-    task = TASKS[state["next_index"] % len(TASKS)]
-    researcher_id = task["researcher"]
-    producer_id = task["producer"]
-    reviewers = task["reviewers"]
-    worked_ids = set()
+    idx = int(state.get("next_project_index", 0)) % len(PROJECTS)
+    project = PROJECTS[idx]
+    result = run_project(project, state, opps, articles_reg, base_url, affiliate_link)
+
+    rebuild_site(articles_reg, base_url)
+
+    state["next_project_index"] = (idx + 1) % len(PROJECTS)
+    state.setdefault("history", []).append({
+        "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        **result,
+        "opportunities_used": [o["title"] for o in opps[:3]],
+    })
+    state["agent_scores"]["10"] = 100
+    save_json(STATE_PATH, state)
+
+    total_articles = len(articles_reg.get("articles", []))
+    lines = [
+        "📊 تقرير Agent 10 - موقع SEO الأوتوماتيكي",
+        f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        "",
+        "🎯 فرص ترند مستعملة:",
+    ]
+    for o in opps[:5]:
+        lines.append(f"- [{o['source']}] {o['title']}")
+    lines += [
+        "",
+        f"💰 مبيعات/عمولات جديدة: {len(new_sales)} | المجموع: {len(rev.get('sales', []))}",
+        "",
+        f"📝 المشروع المنفذ: {project['domain']}",
+        f"- القرار: {'3/3 ✅' if result['approved'] else 'مرفوض ❌'} | محاولات: {result['attempts']}",
+    ]
+    for v in result["votes"]:
+        lines.append(f"  - Agent {v['agent_id']}: {v['score']}/100 {'✅' if v['pass'] else '❌'} | {v['reason']}")
+    if result["published_url"]:
+        lines.append(f"\n🌐 المقالة الجديدة: {result['published_url']}")
+    else:
+        lines.append("\n⚠️ لم يُنشر مقال هاد الدورة (لم يعتمد 3/3).")
+    lines += [
+        f"\n📚 مجموع المقالات فالموقع: {total_articles}",
+        f"🏠 الصفحة الرئيسية: {base_url}/",
+        f"🔁 المشروع القادم: {PROJECTS[state['next_project_index']]['domain']}",
+        "",
+        f"⚠️ تنبيه: {'رابط الأفلييت مضبوط ✅' if 'example.com' not in affiliate_link else 'AFFILIATE_LINK ماشي مضبوط! زيدو فـ GitHub Secrets'}"
+    ]
 
     try:
-        web_titles = fetch_web_context(task["query"])
-        web_note = "\n".join(f"- {t}" for t in web_titles) if web_titles else "No web titles available."
-
-        research_note = ""
-        if researcher_id != producer_id:
-            worked_ids.add(researcher_id)
-            r_prompt = (
-                f"You are Agent {researcher_id} ({AGENTS[researcher_id]['name']}).\n"
-                f"Trending web titles:\n{web_note}\n\n"
-                f"Propose 3 original, non-cliché angles IN ENGLISH for this task: {task['brief']}"
-            )
-            research_note = ask_llm(r_prompt)
-
-        worked_ids.add(producer_id)
-        attempt = 1
-        max_attempts = 3
-        feedback = ""
-        draft = ""
-        votes = []
-        approvals = 0
-        approved = False
-        dedup_ok = True
-
-        reviewer_focus = [
-            "Evaluate artistic quality, engagement, completeness of scenes, and sensory details. Award 85+ for strong complete work.",
-            "Evaluate originality, no similarity to copyrighted works, audience safety, and age-appropriateness.",
-            "Evaluate compliance with platform policies, AI disclosure, and intellectual property. Reply in English JSON.",
-        ]
-
-        while attempt <= max_attempts:
-            prod_prompt = (
-                f"You are Agent {producer_id} ({AGENTS[producer_id]['name']}).\n"
-                f"Task: {task['brief']}\n"
-                f"Trending web context:\n{web_note}\n"
-                f"Research notes:\n{research_note}\n\n"
-            )
-            if feedback:
-                prod_prompt += f"Fix these exact issues with high quality:\n{feedback}\n\n"
-            prod_prompt += (
-                "Mandatory quality rules to score 90+:\n"
-                "1) Write the ENTIRE deliverable in natural, native-level ENGLISH.\n"
-                "2) Must be 100% complete with rich sensory details, dialogue, and clear structure (scenes/pages/verses).\n"
-                "3) Start with a clear 'Title: ...' line.\n"
-                "4) 100% original. No copyrighted characters or lyrics.\n"
-                "5) End with this exact line: AI Disclosure: Yes\n"
-            )
-
-            draft = ask_llm(prod_prompt)
-            dedup_ok = build_signature(draft) not in state.get("seen_signatures", [])
-
-            votes = []
-            for idx, rev_id in enumerate(reviewers):
-                worked_ids.add(rev_id)
-                focus = reviewer_focus[idx % 3]
-                rev_prompt = (
-                    f"You are independent reviewer Agent {rev_id} ({AGENTS[rev_id]['name']}).\n"
-                    f"Your criterion: {focus}\n"
-                    f"Task: {task['brief']}\n"
-                    f"Proposed work:\n{draft}\n\n"
-                    'Reply ONLY with valid JSON: {"score": 0-100, "pass": true, "reason": "brief reason", "fixes": "specific fixes if any"}'
-                )
-                raw = ask_llm(rev_prompt)
-                parsed = extract_json(raw) or {}
-                try:
-                    score = int(parsed.get("score", 0))
-                except Exception:
-                    score = 0
-                passed = bool(parsed.get("pass", False)) and score >= 80
-                votes.append({
-                    "agent_id": rev_id,
-                    "score": score,
-                    "pass": passed,
-                    "reason": str(parsed.get("reason", "")).strip()[:500] or "reason",
-                    "fixes": str(parsed.get("fixes", "")).strip()[:500],
-                })
-
-            approvals = sum(1 for v in votes if v["pass"])
-            approved = (approvals == 3) and dedup_ok
-
-            if approved or attempt == max_attempts:
-                break
-
-            feedback = "\n".join(
-                f"- Agent {v['agent_id']}: {v['fixes'] or v['reason']}" for v in votes if not v["pass"]
-            )
-            attempt += 1
-
-        worked_ids.add(21)
-        rubber_stamp = (
-            len(set(v["score"] for v in votes)) == 1
-            and len(set(v["reason"] for v in votes)) == 1
+        send_email(
+            f"📊 Agent 10 - {project['id']} ({'3/3' if result['approved'] else '❌'}) + 🎯 {len(opps)} فرصة",
+            "\n".join(lines)
         )
-        audit_note = "تنبيه: موافقة شكلية محتملة" if rubber_stamp else "تقييمات مستقلة طبيعية"
-        if rubber_stamp:
-            approved = False
-
-        pkg_rel = None
-        title_used = task["id"]
-        img_used = None
-        docx_ok = False
-        audio_used = None
-        video_used = None
-        yt_id = None
-        yt_note = None
-        if approved:
-            pkg_rel, title_used, img_used, docx_ok, audio_used, video_used, yt_id, yt_note = build_package(task, draft, title_used)
-            state.setdefault("seen_signatures", []).append(build_signature(draft))
-
-            if yt_id:
-                published.setdefault("items", []).append({
-                    "task_id": task["id"],
-                    "title": title_used,
-                    "platform": "YouTube (auto-private)",
-                    "url": f"https://youtu.be/{yt_id}",
-                    "published_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                    "status": "private_ready_to_publish",
-                })
-                save_json(PUBLISHED_PATH, published)
-
-        worked_ids.add(22)
-        record = {
-            "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "task_id": task["id"],
-            "team": task["team"],
-            "language": "en",
-            "attempts": attempt,
-            "votes": votes,
-            "approvals": approvals,
-            "approved": approved,
-            "audit_note": audit_note,
-            "output_path": pkg_rel,
-            "youtube_video_id": yt_id,
-        }
-        state["history"].append(record)
-        state["next_index"] = int(state.get("next_index", 0)) + 1
-        eval_set = set(state.get("evaluated_agents", []))
-        eval_set.update(worked_ids)
-        state["evaluated_agents"] = sorted(eval_set)
-
-        for v in votes:
-            state["agent_scores"][str(v["agent_id"])] = v["score"]
-        state["agent_scores"][str(producer_id)] = 95 if approved else 70
-
-        save_json(STATE_PATH, state)
-
-        external = {8, 11, 12, 15, 18}
-        dash = []
-        for aid in range(1, 23):
-            if aid in worked_ids:
-                st = "✅ خدام اليوم"
-            elif aid in external:
-                st = "🔌 رفع/ربط خارجي يدوي"
-            elif aid == 20:
-                st = "🛠️ مراقبة تقنية"
-            else:
-                st = "⏳ في الانتظار"
-            sc = state["agent_scores"].get(str(aid), 100)
-            dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
-
-        lines = [
-            "📊 تقرير Agent 22 — النسخة v7 (إنجليزية + رفع YouTube اختياري)",
-            f"🕒 {record['timestamp_utc']}",
-            f"📌 المهمة: {task['id']} ({task['team']}) | اللغة: English | المحاولات: {attempt}",
-            f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
-            "",
-            "🗳️ التصويت الثلاثي:",
-        ]
-        for v in votes:
-            st = "موافق ✅" if v["pass"] else "رافض ❌"
-            lines.append(f"- وكيل {v['agent_id']}: {v['score']}/100 — {st} | {v['reason']}")
-
-        lines += [
-            "",
-            f"⚖️ القرار: {approvals}/3 — {'معتمد ✅' if approved else 'مرفوض ❌'}",
-            f"🔍 Agent 21: {audit_note}",
-            f"📦 الحزمة: {pkg_rel if pkg_rel else 'لا يوجد'}",
-            f"📄 DOCX: {'جاهز ✅' if docx_ok else 'غير متوفر'}",
-            f"🖼️ الصورة: {img_used if img_used else 'غير متوفرة'}",
-            f"🎙️ الصوت (EN): {audio_used if audio_used else 'غير متوفر'}",
-            f"🎬 الفيديو (EN): {video_used if video_used else 'غير متوفر'}",
-            f"▶️ YouTube: {('Private: https://youtu.be/' + yt_id) if yt_id else ('لم يتم الرفع التلقائي (' + str(yt_note) + ')')}",
-            "",
-            "🤖 لوحة الـ 22 وكيلاً:",
-            *dash,
-            "",
-            f"🚀 منتجات منشورة مسجلة: {len(published.get('items', []))}",
-            "📈 الأرباح: غير متاح (0 اختلاق).",
-            "💸 المصاريف: 0 درهم.",
-            f"🎯 المهمة القادمة: {TASKS[state['next_index'] % len(TASKS)]['id']}",
-            "",
-            "🔎 مقتطف (EN):",
-            draft[:350],
-        ]
-        send_email(f"📊 Agent 22 v7 [EN] — {task['id']} ({approvals}/3)", "\n".join(lines))
-        print("CYCLE COMPLETED v7 (EN)")
-
+        print("Report sent.")
     except Exception as e:
-        err_body = (
-            "⚠️ تنبيه تقني من Agent 22\n"
-            f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n"
-            f"📌 المهمة: {task['id']}\n"
-            f"❌ السبب: {e}\n"
-        )
-        try:
-            send_email("⚠️ [Agent 22] خطأ تقني", err_body)
-        except Exception as mail_err:
-            print("Failed to send error email:", mail_err)
-        print("CYCLE FAILED GRACEFULLY:", e)
+        print("Report mail error:", e)
+
+    print("CYCLE COMPLETED:", result["status"])
 
 
 if __name__ == "__main__":
