@@ -54,8 +54,9 @@ TASKS = [
         "reviewers": [6, 9, 19],
         "query": "educational stories for kids youtube",
         "brief": "An original English educational kids YouTube episode: original characters, one clear learning objective, 4 complete, safe, engaging scenes with dialogue and visual descriptions.",
-        "upload_target": "YouTube Kids (manual)",
+        "upload_target": "YouTube Kids",
         "voice": "en-US-AnaNeural",
+        "made_for_kids": True,
     },
     {
         "id": "horror_01",
@@ -65,8 +66,9 @@ TASKS = [
         "reviewers": [3, 9, 19],
         "query": "creepy horror stories youtube trending",
         "brief": "An original English short horror story for YouTube: strong title, hook, 5 detailed scenes with suspense, dialogue, sensory details, and a chilling ending.",
-        "upload_target": "YouTube (manual)",
+        "upload_target": "YouTube",
         "voice": "en-US-GuyNeural",
+        "made_for_kids": False,
     },
     {
         "id": "songs_01",
@@ -76,8 +78,9 @@ TASKS = [
         "reviewers": [9, 3, 19],
         "query": "popular kids nursery songs youtube",
         "brief": "An original English kids song: title, Suno style (Genre, BPM, Key, Mood, Instruments), and complete structured lyrics (Verse 1, Chorus, Verse 2, Chorus, Bridge, Final Chorus).",
-        "upload_target": "Suno then DistroKid (manual)",
+        "upload_target": "Suno then DistroKid",
         "voice": "en-US-AnaNeural",
+        "made_for_kids": True,
     },
     {
         "id": "kdp_01",
@@ -87,8 +90,9 @@ TASKS = [
         "reviewers": [15, 3, 19],
         "query": "best selling children books amazon kdp",
         "brief": "An original complete English children's book for Amazon KDP: title, 8 short pages (text + illustration description per page), and a marketing description.",
-        "upload_target": "Amazon KDP (manual)",
+        "upload_target": "Amazon KDP",
         "voice": "en-US-JennyNeural",
+        "made_for_kids": True,
     },
     {
         "id": "marketing_01",
@@ -98,8 +102,9 @@ TASKS = [
         "reviewers": [18, 19, 21],
         "query": "organic youtube growth SEO strategy",
         "brief": "An original English SEO and organic marketing plan: titles, descriptions, keywords, and a 100% organic promotion schedule with zero fake engagement.",
-        "upload_target": "Organic platforms (manual)",
+        "upload_target": "Organic platforms",
         "voice": "en-US-GuyNeural",
+        "made_for_kids": False,
     },
 ]
 
@@ -167,7 +172,7 @@ def call_groq(prompt):
                 headers = {
                     "Content-Type": "application/json",
                     "Authorization": f"Bearer {key}",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/10.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/11.0)",
                 }
                 res = post_json(url, payload, headers, timeout=40)
                 text = res["choices"][0]["message"]["content"]
@@ -194,7 +199,7 @@ def call_gemini(prompt):
                 }
                 headers = {
                     "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (AgentSystem/10.0)",
+                    "User-Agent": "Mozilla/5.0 (AgentSystem/11.0)",
                 }
                 res = post_json(url, payload, headers, timeout=40)
                 text = res["candidates"][0]["content"]["parts"][0]["text"]
@@ -295,7 +300,6 @@ def make_cover_image(title, team, out_path):
 
         img = Image.new("RGB", size, top_c)
         draw = ImageDraw.Draw(img)
-
         w, h = size
         for y in range(h):
             ratio = y / h
@@ -310,7 +314,6 @@ def make_cover_image(title, team, out_path):
         font_paths = [
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
         ]
         font_size = int(min(size) * 0.065)
         font = ImageFont.load_default()
@@ -377,7 +380,70 @@ def build_mp4(image_path, audio_path, out_mp4):
         return False
 
 
-def build_package(task, draft):
+def upload_to_youtube(video_path, thumb_path, title, description, tags, made_for_kids):
+    client_id = (os.environ.get("YOUTUBE_CLIENT_ID") or "").strip()
+    client_secret = (os.environ.get("YOUTUBE_CLIENT_SECRET") or "").strip()
+    refresh_token = (os.environ.get("YOUTUBE_REFRESH_TOKEN") or "").strip()
+
+    if not (client_id and client_secret and refresh_token):
+        return None, "No YouTube OAuth secrets"
+
+    try:
+        from google.oauth2.credentials import Credentials
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        from googleapiclient.http import MediaFileUpload
+
+        creds = Credentials(
+            None,
+            refresh_token=refresh_token,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=client_id,
+            client_secret=client_secret,
+            scopes=["https://www.googleapis.com/auth/youtube.upload"],
+        )
+        creds.refresh(Request())
+        youtube = build("youtube", "v3", credentials=creds)
+
+        cat_id = "27" if made_for_kids else "24"
+        body = {
+            "snippet": {
+                "title": title[:100],
+                "description": description[:5000],
+                "tags": [str(t)[:40] for t in tags][:15],
+                "categoryId": cat_id,
+            },
+            "status": {
+                "privacyStatus": "private",
+                "selfDeclaredMadeForKids": bool(made_for_kids),
+            },
+        }
+        media = MediaFileUpload(video_path, chunksize=-1, resumable=True)
+        insert_request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+        response = insert_request.execute()
+        video_id = response.get("id")
+        if not video_id:
+            return None, "Upload returned no video ID"
+
+        thumb_err = None
+        if thumb_path and os.path.exists(thumb_path):
+            try:
+                youtube.thumbnails().set(videoId=video_id, media_body=thumb_path).execute()
+            except Exception as te:
+                thumb_err = str(te)
+                print("Thumbnail upload failed:", te)
+
+        note = f"Uploaded private: https://youtu.be/{video_id}"
+        if thumb_err:
+            note += f" | thumbnail warn: {thumb_err}"
+        return video_id, note
+
+    except Exception as e:
+        print("YouTube upload failed:", e)
+        return None, str(e)
+
+
+def build_package(task, draft, title):
     pkg_dir = os.path.join(OUTPUTS_DIR, task["id"])
     os.makedirs(pkg_dir, exist_ok=True)
 
@@ -389,17 +455,17 @@ def build_package(task, draft):
         if line.strip():
             first_line = re.sub(r"[#*_`]", "", line.strip())
             break
-    title = (first_line or task["id"])[:70]
+    final_title = (title or first_line or task["id"])[:70]
 
     seo = {
-        "title": title,
+        "title": final_title,
         "description": task["brief"][:180],
         "tags": [task["team"], "english", "original", "ai-assisted"],
         "keywords": [task["team"], "original content", "ai disclosure"],
     }
     save_json(os.path.join(pkg_dir, "seo_pack.json"), seo)
 
-    docx_ok = generate_docx(draft, os.path.join(pkg_dir, "manuscript.docx"), title)
+    docx_ok = generate_docx(draft, os.path.join(pkg_dir, "manuscript.docx"), final_title)
 
     if task["team"] in ("songs", "distribution"):
         img_name = "cover_3000.png"
@@ -407,7 +473,7 @@ def build_package(task, draft):
         img_name = "cover_book.png"
     else:
         img_name = "thumbnail_1280x720.png"
-    img_ok = make_cover_image(title, task["team"], os.path.join(pkg_dir, img_name))
+    img_ok = make_cover_image(final_title, task["team"], os.path.join(pkg_dir, img_name))
 
     audio_name = None
     video_name = None
@@ -433,15 +499,29 @@ def build_package(task, draft):
         with open(os.path.join(pkg_dir, "suno_lyrics.txt"), "w", encoding="utf-8") as f:
             f.write(draft)
 
+    yt_id = None
+    yt_note = None
+    if video_name and task["team"] in ("horror", "kids"):
+        yt_id, yt_note = upload_to_youtube(
+            os.path.join(pkg_dir, video_name),
+            os.path.join(pkg_dir, img_name) if img_ok else None,
+            final_title,
+            seo["description"],
+            seo["tags"],
+            bool(task.get("made_for_kids", False)),
+        )
+
     meta = {
         "task_id": task["id"],
         "team": task["team"],
         "language": "en",
-        "title": title,
+        "title": final_title,
         "approved_3_of_3": True,
         "upload_target": task["upload_target"],
         "manual_upload_required": True,
         "ai_disclosure_required": True,
+        "youtube_video_id": yt_id,
+        "youtube_note": yt_note,
         "files": {
             "content_md": "content.md",
             "manuscript_docx": "manuscript.docx" if docx_ok else None,
@@ -457,17 +537,17 @@ def build_package(task, draft):
     with open(os.path.join(pkg_dir, "README_UPLOAD.md"), "w", encoding="utf-8") as f:
         f.write(
             f"# Upload Package — {task['id']} (English)\n\n"
-            f"- Title: {title}\n"
+            f"- Title: {final_title}\n"
             f"- Target: {task['upload_target']}\n"
             f"- DOCX: {'ready' if docx_ok else 'not available'}\n"
             f"- Image: {img_name if img_ok else 'not available'}\n"
             f"- Audio: {audio_name if audio_name else 'not available'}\n"
             f"- Video: {video_name if video_name else 'not available'}\n"
+            f"- YouTube: {yt_note if yt_note else 'not uploaded'}\n"
             "- AI disclosure is mandatory when uploading.\n"
-            "- After uploading, record the link in state/published.json\n"
         )
 
-    return f"{pkg_dir}/content.md", title, img_name if img_ok else None, docx_ok, audio_name, video_name
+    return f"{pkg_dir}/content.md", final_title, img_name if img_ok else None, docx_ok, audio_name, video_name, yt_id, yt_note
 
 
 def send_email(subject, body):
@@ -493,7 +573,6 @@ def run_cycle():
         if k not in state or state[k] is None:
             state[k] = v
 
-    # هجرة تلقائية إلى الإنجليزية: إعادة الترتيب من البداية (kids_01 أولاً)
     if state.get("content_lang") != CONTENT_LANG:
         state["content_lang"] = CONTENT_LANG
         state["next_index"] = 0
@@ -565,8 +644,9 @@ def run_cycle():
                 "Mandatory quality rules to score 90+:\n"
                 "1) Write the ENTIRE deliverable in natural, native-level ENGLISH.\n"
                 "2) Must be 100% complete with rich sensory details, dialogue, and clear structure (scenes/pages/verses).\n"
-                "3) 100% original. No copyrighted characters or lyrics.\n"
-                "4) End with this exact line: AI Disclosure: Yes\n"
+                "3) Start with a clear 'Title: ...' line.\n"
+                "4) 100% original. No copyrighted characters or lyrics.\n"
+                "5) End with this exact line: AI Disclosure: Yes\n"
             )
 
             draft = ask_llm(prod_prompt)
@@ -624,9 +704,22 @@ def run_cycle():
         docx_ok = False
         audio_used = None
         video_used = None
+        yt_id = None
+        yt_note = None
         if approved:
-            pkg_rel, title_used, img_used, docx_ok, audio_used, video_used = build_package(task, draft)
+            pkg_rel, title_used, img_used, docx_ok, audio_used, video_used, yt_id, yt_note = build_package(task, draft, title_used)
             state.setdefault("seen_signatures", []).append(build_signature(draft))
+
+            if yt_id:
+                published.setdefault("items", []).append({
+                    "task_id": task["id"],
+                    "title": title_used,
+                    "platform": "YouTube (auto-private)",
+                    "url": f"https://youtu.be/{yt_id}",
+                    "published_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                    "status": "private_ready_to_publish",
+                })
+                save_json(PUBLISHED_PATH, published)
 
         worked_ids.add(22)
         record = {
@@ -640,6 +733,7 @@ def run_cycle():
             "approved": approved,
             "audit_note": audit_note,
             "output_path": pkg_rel,
+            "youtube_video_id": yt_id,
         }
         state["history"].append(record)
         state["next_index"] = int(state.get("next_index", 0)) + 1
@@ -668,7 +762,7 @@ def run_cycle():
             dash.append(f"- {aid:02d}. {AGENTS[aid]['name']}: {st} | {sc}/100")
 
         lines = [
-            "📊 تقرير Agent 22 — النسخة v6 (محتوى بالإنجليزية EN)",
+            "📊 تقرير Agent 22 — النسخة v7 (إنجليزية + رفع YouTube اختياري)",
             f"🕒 {record['timestamp_utc']}",
             f"📌 المهمة: {task['id']} ({task['team']}) | اللغة: English | المحاولات: {attempt}",
             f"🌐 عناوين ويب مستعملة: {len(web_titles)}",
@@ -688,11 +782,12 @@ def run_cycle():
             f"🖼️ الصورة: {img_used if img_used else 'غير متوفرة'}",
             f"🎙️ الصوت (EN): {audio_used if audio_used else 'غير متوفر'}",
             f"🎬 الفيديو (EN): {video_used if video_used else 'غير متوفر'}",
+            f"▶️ YouTube: {('Private: https://youtu.be/' + yt_id) if yt_id else ('لم يتم الرفع التلقائي (' + str(yt_note) + ')')}",
             "",
             "🤖 لوحة الـ 22 وكيلاً:",
             *dash,
             "",
-            f"🚀 منتجات منشورة مسجلة يدوياً: {len(published.get('items', []))}",
+            f"🚀 منتجات منشورة مسجلة: {len(published.get('items', []))}",
             "📈 الأرباح: غير متاح (0 اختلاق).",
             "💸 المصاريف: 0 درهم.",
             f"🎯 المهمة القادمة: {TASKS[state['next_index'] % len(TASKS)]['id']}",
@@ -700,8 +795,8 @@ def run_cycle():
             "🔎 مقتطف (EN):",
             draft[:350],
         ]
-        send_email(f"📊 Agent 22 v6 [EN] — {task['id']} ({approvals}/3)", "\n".join(lines))
-        print("CYCLE COMPLETED v6 (EN)")
+        send_email(f"📊 Agent 22 v7 [EN] — {task['id']} ({approvals}/3)", "\n".join(lines))
+        print("CYCLE COMPLETED v7 (EN)")
 
     except Exception as e:
         err_body = (
