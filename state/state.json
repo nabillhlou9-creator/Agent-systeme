@@ -8,7 +8,7 @@
       "published_utc": "2026-12-20"
     }
   ],
-  "next_index": 4,
+  "next_index": 5,
   "history": [
     {
       "timestamp_utc": "2026-12-20 15:58 UTC",
@@ -143,12 +143,48 @@
       "approved": true,
       "audit_note": "تقييمات مستقلة طبيعية",
       "output_path": "outputs/kdp_01/content.md"
+    },
+    {
+      "timestamp_utc": "2026-12-21 21:47 UTC",
+      "task_id": "marketing_01",
+      "team": "marketing",
+      "language": "en",
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 18,
+          "score": 92,
+          "pass": true,
+          "reason": "Comprehensive, engaging, sensory-rich, fully organic plan",
+          "fixes": "Consider adding KPI metrics and a more granular posting schedule per platform for clearer execution."
+        },
+        {
+          "agent_id": 19,
+          "score": 90,
+          "pass": true,
+          "reason": "The plan is original, contains no copyrighted text, is safe for all audiences, and is age-appropriate.",
+          "fixes": "None"
+        },
+        {
+          "agent_id": 21,
+          "score": 90,
+          "pass": true,
+          "reason": "The plan is original, contains no disallowed content, and respects intellectual property rights. No policy violations detected.",
+          "fixes": "None"
+        }
+      ],
+      "approvals": 3,
+      "approved": true,
+      "audit_note": "تقييمات مستقلة طبيعية",
+      "output_path": "outputs/marketing_01/content.md",
+      "youtube_video_id": null
     }
   ],
   "seen_signatures": [
     "e309192b187962af",
     "5260c8b6592e2adb",
-    "7f3e6f05173c9c30"
+    "7f3e6f05173c9c30",
+    "66da15696a8abdfb"
   ],
   "evaluated_agents": [
     1,
@@ -162,6 +198,9 @@
     13,
     14,
     15,
+    16,
+    17,
+    18,
     19,
     21,
     22
@@ -183,11 +222,11 @@
     "14": 95,
     "15": 88,
     "16": 100,
-    "17": 100,
-    "18": 100,
-    "19": 100,
+    "17": 95,
+    "18": 92,
+    "19": 90,
     "20": 100,
-    "21": 100,
+    "21": 90,
     "22": 100
   },
   "content_lang": "en"

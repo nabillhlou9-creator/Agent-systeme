@@ -1,0 +1,21 @@
+{
+  "task_id": "marketing_01",
+  "team": "marketing",
+  "language": "en",
+  "title": "marketing_01",
+  "approved_3_of_3": true,
+  "upload_target": "Organic platforms",
+  "manual_upload_required": true,
+  "ai_disclosure_required": true,
+  "youtube_video_id": null,
+  "youtube_note": null,
+  "files": {
+    "content_md": "content.md",
+    "manuscript_docx": "manuscript.docx",
+    "cover_image": "thumbnail_1280x720.png",
+    "audio": null,
+    "video": null,
+    "seo_pack": "seo_pack.json"
+  },
+  "created_utc": "2026-12-21 21:47 UTC"
+}
