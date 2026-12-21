@@ -1,18 +1,18 @@
-name: Daily Report Agent 22
+name: Auto Site Engine
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 7 * * *'
+    - cron: '0 */4 * * *'
 
 permissions:
   contents: write
 
 jobs:
-  run-agents:
+  run-site-engine:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -20,28 +20,22 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies and fonts
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
-          pip install --quiet python-docx Pillow arabic-reshaper python-bidi edge-tts google-api-python-client google-auth-oauthlib google-auth-httplib2
-
-      - name: Run Multi-Agent Engine v7
+      - name: Run Engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
+          SITE_TITLE: ${{ secrets.SITE_TITLE }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python3 src/engine.py
 
-      - name: Save Persistent Memory and Outputs
+      - name: Save Site and State
         run: |
-          git config user.name "Agent-22-System"
+          git config user.name "AutoSiteBot"
           git config user.email "actions@github.com"
-          mkdir -p state outputs
-          git add state outputs 2>/dev/null || true
-          git diff --staged --quiet || git commit -m "memory+outputs: save agent cycle [skip ci]"
+          mkdir -p state docs
+          git add state docs 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "auto-site: publish new article [skip ci]"
           git push
