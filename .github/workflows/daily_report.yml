@@ -20,18 +20,21 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies and Arabic fonts
+      - name: Install dependencies and fonts
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
-          pip install --quiet python-docx Pillow arabic-reshaper python-bidi edge-tts
+          pip install --quiet python-docx Pillow arabic-reshaper python-bidi edge-tts google-api-python-client google-auth-oauthlib google-auth-httplib2
 
-      - name: Run Multi-Agent Engine
+      - name: Run Multi-Agent Engine v7
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: python3 src/engine.py
 
       - name: Save Persistent Memory and Outputs
