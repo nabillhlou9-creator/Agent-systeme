@@ -184,7 +184,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.1)",
                     },
                     method="POST",
                 )
@@ -221,7 +221,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.1)",
                     },
                     method="POST",
                 )
@@ -556,6 +556,24 @@ def save_article(slug, title, description, body_html, affiliate_link, base_url):
         f.write(page)
 
 
+def sync_affiliate_links(affiliate_link):
+    if not os.path.exists(ARTICLES_DIR):
+        return 0
+    updated = 0
+    pattern = re.compile(r'(<a class="cta" href=")[^"]+(" target="_blank" rel="nofollow sponsored")')
+    for fname in os.listdir(ARTICLES_DIR):
+        if fname.endswith(".html"):
+            path = os.path.join(ARTICLES_DIR, fname)
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+            new_content = pattern.sub(rf'\1{html_lib.escape(affiliate_link)}\2', content)
+            if new_content != content:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new_content)
+                updated += 1
+    return updated
+
+
 def rebuild_site(articles_reg, base_url):
     site_title = os.environ.get("SITE_TITLE", "Smart Kitchen Gear").strip() or "Smart Kitchen Gear"
     os.makedirs(DOCS_DIR, exist_ok=True)
@@ -721,6 +739,8 @@ def run_cycle():
     base_url = site_base_url()
     affiliate_link = os.environ.get("AFFILIATE_LINK", "").strip() or "https://www.amazon.com/s?k=kitchen+gadgets"
 
+    updated_links = sync_affiliate_links(affiliate_link)
+
     new_sales, rev = check_revenue_in_gmail()
     if new_sales:
         alert = ["💰 دخلات فلوس/عمولات جديدة! 🎉", ""]
@@ -751,6 +771,7 @@ def run_cycle():
         f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         f"💰 مبيعات/عمولات جديدة: {len(new_sales)} | المجموع: {len(rev.get('sales', []))}",
+        f"🔗 روابط أفلييت محدثة فـ المقالات القديمة: {updated_links}",
         "",
         f"📝 المشروع المنفذ: {project['domain']}",
         f"🍳 النيش الفرعي: {result['sub_niche']}",
@@ -767,7 +788,7 @@ def run_cycle():
         f"🏠 الصفحة الرئيسية: {base_url}/",
         f"🔁 المشروع القادم: {PROJECTS[state['next_project_index']]['domain']}",
         "",
-        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'amazon.com/s?k' not in affiliate_link else 'مازال رابط افتراضي'}",
+        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'smartkitch034-20' in affiliate_link else 'تحقق من الرابط'}",
     ]
 
     try:
