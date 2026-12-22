@@ -1,9 +1,9 @@
 {
-  "system_version": "kitchen_niche_v2",
+  "system_version": "kitchen_niche_v3",
   "next_project_index": 1,
   "history": [
     {
-      "timestamp_utc": "2026-12-22 17:23 UTC",
+      "timestamp_utc": "2026-12-22 17:30 UTC",
       "project_id": "p1_kitchen_guides",
       "domain": "Kitchen Gadgets Buying Guides",
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -17,34 +17,34 @@
         {
           "agent_id": 2,
           "role": "qa",
-          "score": 90,
+          "score": 88,
           "pass": true,
-          "reason": "Comprehensive, well‑structured guide with clear sections, buyer‑intention focus, practical tips, and actionable recommendations."
+          "reason": "Well-structured, clear, comprehensive guide with actionable recommendations"
         },
         {
           "agent_id": 3,
           "role": "compliance",
-          "score": 95,
+          "score": 100,
           "pass": true,
-          "reason": "No false claims, no medical promises, no fabricated statistics, no copyright violations, AI disclosure present"
+          "reason": "All claims are factual, no medical or health promises, no fabricated statistics, no copyright violations, AI disclosure present."
         }
       ],
       "approved": true,
       "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-air-fryer-buying-guide-for-families-size-cleani.html",
-      "slug": "the-ultimate-air-fryer-buying-guide-for-families-size-cleani"
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/choosing-the-perfect-air-fryer-for-family-meals.html",
+      "slug": "choosing-the-perfect-air-fryer-for-family-meals"
     }
   ],
   "seen_signatures": [
-    "352d302a13119777"
+    "9505ecce6a7cb05c"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 90,
-    "3": 95,
+    "2": 88,
+    "3": 100,
     "4": 100,
     "5": 100,
     "6": 100,
