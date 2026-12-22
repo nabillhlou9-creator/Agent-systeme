@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 1,
+  "next_project_index": 2,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -33,21 +33,55 @@
       "status": "APPROVED_3_OF_3",
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-air-fryer-buying-guide-for-families.html",
       "slug": "the-ultimate-air-fryer-buying-guide-for-families"
+    },
+    {
+      "timestamp_utc": "2026-12-22 17:38 UTC",
+      "project_id": "p2_kitchen_comparisons",
+      "domain": "Kitchen Gadget Comparisons (X vs Y)",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "agents": [
+        4,
+        5,
+        6
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 5,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Clear, well‑structured, buyer‑focused comparison with comprehensive pros/cons, user profiles, and practical verdict."
+        },
+        {
+          "agent_id": 6,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "No false claims, no medical promises, no fabricated stats, no copyright issues, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/high-performance-vs-budget-blenders-which-is-right-for-you.html",
+      "slug": "high-performance-vs-budget-blenders-which-is-right-for-you"
     }
   ],
   "seen_signatures": [
-    "80569830bc6210c5"
+    "80569830bc6210c5",
+    "785fe89a91cb12eb"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)",
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
   ],
   "agent_scores": {
     "1": 95,
     "2": 90,
     "3": 100,
-    "4": 100,
-    "5": 100,
-    "6": 100,
+    "4": 95,
+    "5": 90,
+    "6": 95,
     "7": 100,
     "8": 100,
     "9": 100,

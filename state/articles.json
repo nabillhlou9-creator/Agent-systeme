@@ -7,6 +7,14 @@
       "project": "p1_kitchen_guides",
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "high-performance-vs-budget-blenders-which-is-right-for-you",
+      "title": "High-Performance vs Budget Blenders: Which Is Right for You?",
+      "description": "A detailed comparison of high-performance and budget blenders, covering power, speed, noise, durability, and price to help you choose the best fit for...",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "date": "2026-12-22"
     }
   ]
 }
