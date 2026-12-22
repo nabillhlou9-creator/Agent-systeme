@@ -19,7 +19,7 @@ ARTICLES_REG = "state/articles.json"
 REVENUE_PATH = "state/revenue.json"
 DOCS_DIR = "docs"
 ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
-SYSTEM_VERSION = "kitchen_niche_v2"
+SYSTEM_VERSION = "kitchen_niche_v3"
 
 LLM_DELAY_SECONDS = 2
 MAX_ATTEMPTS = 2
@@ -92,9 +92,9 @@ PROJECTS = [
 ROLE_INSTRUCTIONS = {
     "producer": (
         "You are the Producer Agent. Write in natural, native English. "
-        "Start with 'Title: <article title>' on line 1. "
-        "Then 'Description: <meta description max 160 chars>' on line 2. "
-        "Then the full article body with markdown headings (## H2, ### H3) and paragraphs. "
+        "Line 1 must be exactly: Title: <clear article title, max 12 words> "
+        "Line 2 must be exactly: Description: <plain meta description, max 155 chars, DO NOT write character counts> "
+        "Then write the full article body with markdown headings (## H2, ### H3) and paragraphs. "
         "Stay strictly inside the Kitchen Gadgets niche. Do not write about unrelated topics. "
         "End with the exact line: AI Disclosure: Yes"
     ),
@@ -184,7 +184,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/2.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/3.0)",
                     },
                     method="POST",
                 )
@@ -221,7 +221,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/2.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/3.0)",
                     },
                     method="POST",
                 )
@@ -496,29 +496,42 @@ def rebuild_site(articles_reg, base_url):
 
 
 def parse_title_description(draft, fallback_title):
-    title = fallback_title
+    title = ""
     desc = ""
     body_lines = []
     for line in draft.split("\n"):
         clean = re.sub(r"^[#*\s]+", "", line).strip()
-        clean = clean.replace("**", "").strip()
-        low = clean.lower()
-        if low.startswith("title:"):
-            title = clean.split(":", 1)[1].strip()[:90]
-        elif low.startswith("description:") or low.startswith("meta description:"):
-            desc = clean.split(":", 1)[1].strip()[:180]
+        clean = clean.replace("**", "").replace("__", "").strip()
+        m_title = re.match(r"^(?:article\s+)?title\s*[:\-]\s*(.+)$", clean, flags=re.IGNORECASE)
+        m_desc = re.match(r"^(?:meta\s+)?description\s*[:\-]\s*(.+)$", clean, flags=re.IGNORECASE)
+        if m_title:
+            title = m_title.group(1).strip()
+        elif m_desc:
+            desc = m_desc.group(1).strip()
         else:
             body_lines.append(line)
 
-    if title == fallback_title:
+    if not title:
         for line in draft.split("\n"):
             if line.strip().startswith("# "):
-                title = line.strip()[2:].strip()[:90]
+                title = line.strip()[2:].strip()
                 break
 
+    if not title:
+        title = fallback_title
+
+    title = re.sub(r"[#*_`]", "", title).strip().strip('"').strip("'")
+    if len(title) > 120:
+        title = title[:120].rsplit(" ", 1)[0].strip()
+
+    desc = re.sub(r"\s*\(?\s*\d+\s*(?:characters?|chars?)\s*\)?\.?\s*$", "", desc, flags=re.IGNORECASE).strip()
+    desc = re.sub(r"[#*_`]", "", desc).strip()
+    if len(desc) > 160:
+        desc = desc[:157].rsplit(" ", 1)[0].strip() + "..."
+
     if not desc:
-        joined = " ".join([re.sub(r"[#*_`]", "", l).strip() for l in body_lines if l.strip()])
-        desc = joined[:160]
+        joined = " ".join([re.sub(r"[#*_`>]", "", l).strip() for l in body_lines if l.strip() and not l.strip().startswith("---")])
+        desc = joined[:160].rsplit(" ", 1)[0].strip()
 
     return title, desc, "\n".join(body_lines)
 
@@ -624,7 +637,7 @@ def run_cycle():
     if state.get("system_version") != SYSTEM_VERSION:
         print("New version detected: cleaning old articles and rebuilding site...")
         if os.path.exists(ARTICLES_DIR):
-            shutil.rmtree(ARTICLES_DIR)
+            shutil.rmtree(ARTICLES_DIR, ignore_errors=True)
         save_json(ARTICLES_REG, default_articles())
         state = default_state()
         save_json(STATE_PATH, state)
