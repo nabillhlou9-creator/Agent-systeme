@@ -23,6 +23,14 @@
       "project": "p3_kitchen_lists",
       "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "electric-kettle-vs-smart-kettle-which-is-right-for-you",
+      "title": "Electric Kettle vs Smart Kettle: Which Is Right for You",
+      "description": "Compare electric kettles and smart kettles on speed, temperature control, safety, and design to decide which fits your kitchen needs.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+      "date": "2026-12-22"
     }
   ]
 }
