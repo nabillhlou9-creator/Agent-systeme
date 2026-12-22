@@ -19,7 +19,7 @@ ARTICLES_REG = "state/articles.json"
 REVENUE_PATH = "state/revenue.json"
 DOCS_DIR = "docs"
 ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
-SYSTEM_VERSION = "kitchen_niche_v3"
+SYSTEM_VERSION = "kitchen_niche_v4"
 
 LLM_DELAY_SECONDS = 2
 MAX_ATTEMPTS = 2
@@ -94,7 +94,7 @@ ROLE_INSTRUCTIONS = {
         "You are the Producer Agent. Write in natural, native English. "
         "Line 1 must be exactly: Title: <clear article title, max 12 words> "
         "Line 2 must be exactly: Description: <plain meta description, max 155 chars, DO NOT write character counts> "
-        "Then write the full article body with markdown headings (## H2, ### H3) and paragraphs. "
+        "Then write the full article body with markdown headings (## H2, ### H3), bullet lists (- item), and clean paragraphs. "
         "Stay strictly inside the Kitchen Gadgets niche. Do not write about unrelated topics. "
         "End with the exact line: AI Disclosure: Yes"
     ),
@@ -184,7 +184,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/3.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.0)",
                     },
                     method="POST",
                 )
@@ -221,7 +221,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/3.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.0)",
                     },
                     method="POST",
                 )
@@ -343,38 +343,102 @@ def slugify(text):
     return s[:60] or f"article-{int(time.time())}"
 
 
+def inline_md(text):
+    esc = html_lib.escape(text)
+    esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
+    esc = re.sub(r"__(.+?)__", r"<strong>\1</strong>", esc)
+    esc = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", esc)
+    esc = re.sub(r"`(.+?)`", r"<code>\1</code>", esc)
+    return esc
+
+
 def md_to_html(md):
     lines = md.split("\n")
     out = []
-    para = []
-    for line in lines:
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        line = lines[i].rstrip()
         stripped = line.strip()
+
         if not stripped:
-            if para:
-                out.append("<p>" + " ".join(para) + "</p>")
-                para = []
+            i += 1
             continue
+
+        if re.match(r"^[-*_]{3,}$", stripped):
+            out.append("<hr>")
+            i += 1
+            continue
+
         if stripped.startswith("### "):
-            if para:
-                out.append("<p>" + " ".join(para) + "</p>")
-                para = []
-            out.append(f"<h3>{html_lib.escape(stripped[4:])}</h3>")
-        elif stripped.startswith("## "):
-            if para:
-                out.append("<p>" + " ".join(para) + "</p>")
-                para = []
-            out.append(f"<h2>{html_lib.escape(stripped[3:])}</h2>")
-        elif stripped.startswith("# "):
-            if para:
-                out.append("<p>" + " ".join(para) + "</p>")
-                para = []
-            out.append(f"<h1>{html_lib.escape(stripped[2:])}</h1>")
-        else:
-            esc = html_lib.escape(stripped)
-            esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
-            para.append(esc)
-    if para:
+            out.append(f"<h3>{inline_md(stripped[4:])}</h3>")
+            i += 1
+            continue
+        if stripped.startswith("## "):
+            out.append(f"<h2>{inline_md(stripped[3:])}</h2>")
+            i += 1
+            continue
+        if stripped.startswith("# "):
+            out.append(f"<h2>{inline_md(stripped[2:])}</h2>")
+            i += 1
+            continue
+
+        if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:\-\|]+\|?$", lines[i + 1].strip()):
+            table_lines = [stripped]
+            j = i + 2
+            while j < n and lines[j].strip().startswith("|"):
+                table_lines.append(lines[j].strip())
+                j += 1
+
+            def parse_row(r):
+                cells = [c.strip() for c in r.strip().strip("|").split("|")]
+                return [inline_md(c) for c in cells]
+
+            header_cells = parse_row(table_lines[0])
+            html_t = ["<table><thead><tr>"]
+            for c in header_cells:
+                html_t.append(f"<th>{c}</th>")
+            html_t.append("</tr></thead><tbody>")
+            for row in table_lines[1:]:
+                cells = parse_row(row)
+                html_t.append("<tr>")
+                for c in cells:
+                    html_t.append(f"<td>{c}</td>")
+                html_t.append("</tr>")
+            html_t.append("</tbody></table>")
+            out.append("".join(html_t))
+            i = j
+            continue
+
+        if re.match(r"^[-*•]\s+", stripped):
+            items = []
+            j = i
+            while j < n and re.match(r"^[-*•]\s+", lines[j].strip()):
+                items.append(re.sub(r"^[-*•]\s+", "", lines[j].strip()))
+                j += 1
+            out.append("<ul>" + "".join(f"<li>{inline_md(it)}</li>" for it in items) + "</ul>")
+            i = j
+            continue
+
+        if re.match(r"^\d+\.\s+", stripped):
+            items = []
+            j = i
+            while j < n and re.match(r"^\d+\.\s+", lines[j].strip()):
+                items.append(re.sub(r"^\d+\.\s+", "", lines[j].strip()))
+                j += 1
+            out.append("<ol>" + "".join(f"<li>{inline_md(it)}</li>" for it in items) + "</ol>")
+            i = j
+            continue
+
+        para = [inline_md(stripped)]
+        j = i + 1
+        while j < n and lines[j].strip() and not re.match(r"^(#|\||[-*•]\s|\d+\.\s|---)", lines[j].strip()):
+            para.append(inline_md(lines[j].strip()))
+            j += 1
         out.append("<p>" + " ".join(para) + "</p>")
+        i = j
+
     return "\n".join(out)
 
 
@@ -407,6 +471,14 @@ main{{max-width:760px;margin:auto;padding:32px 20px;background:#fff}}
 h1{{font-size:2rem;color:#0f172a}}
 h2{{font-size:1.4rem;color:#1e293b;margin-top:2rem}}
 h3{{font-size:1.15rem;color:#334155}}
+p{{margin:1rem 0}}
+ul,ol{{padding-left:1.5rem;margin:1rem 0}}
+li{{margin:0.4rem 0}}
+table{{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:0.95rem}}
+th,td{{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}}
+th{{background:#f1f5f9;font-weight:bold}}
+code{{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:0.9em}}
+hr{{border:none;border-top:1px solid #cbd5e1;margin:2rem 0}}
 .cta-box{{margin-top:2rem;padding:20px;background:#f0fdf4;border-radius:10px;text-align:center}}
 .cta{{display:inline-block;padding:14px 28px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:1.05rem}}
 .disclosure{{color:#64748b;font-size:0.85rem;margin-top:16px}}
