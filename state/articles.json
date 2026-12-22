@@ -63,6 +63,14 @@
       "project": "p2_kitchen_comparisons",
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "top-10-blenders-for-smoothies-ice-and-quiet-power",
+      "title": "Top 10 Blenders for Smoothies, Ice, and Quiet Power",
+      "description": "Find the perfect blender for smoothies, crushing ice, and quiet operation—budget to premium options reviewed for every kitchen need.",
+      "project": "p3_kitchen_lists",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "date": "2026-12-22"
     }
   ]
 }
