@@ -55,6 +55,14 @@
       "project": "p1_kitchen_guides",
       "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "compact-vs-family-air-fryer-which-size-is-right-for-you",
+      "title": "Compact vs Family Air Fryer: Which Size Is Right for You",
+      "description": "Compare a 2‑quart compact air fryer and a 5‑quart family model to decide the best fit for space, cleaning, and crispy results.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "date": "2026-12-22"
     }
   ]
 }
