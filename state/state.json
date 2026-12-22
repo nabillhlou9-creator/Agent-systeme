@@ -1,9 +1,9 @@
 {
-  "system_version": "kitchen_niche_v3",
+  "system_version": "kitchen_niche_v4",
   "next_project_index": 1,
   "history": [
     {
-      "timestamp_utc": "2026-12-22 17:30 UTC",
+      "timestamp_utc": "2026-12-22 17:35 UTC",
       "project_id": "p1_kitchen_guides",
       "domain": "Kitchen Gadgets Buying Guides",
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -12,38 +12,38 @@
         2,
         3
       ],
-      "attempts": 1,
+      "attempts": 2,
       "votes": [
         {
           "agent_id": 2,
           "role": "qa",
-          "score": 88,
+          "score": 90,
           "pass": true,
-          "reason": "Well-structured, clear, comprehensive guide with actionable recommendations"
+          "reason": "Clear, well-structured guide with detailed buyer advice, practical tips, and comprehensive coverage of family‑focused air fryer considerations."
         },
         {
           "agent_id": 3,
           "role": "compliance",
           "score": 100,
           "pass": true,
-          "reason": "All claims are factual, no medical or health promises, no fabricated statistics, no copyright violations, AI disclosure present."
+          "reason": "No false claims, no medical/health promises, stats supported by references, no copyright violations, AI disclosure present"
         }
       ],
       "approved": true,
       "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/choosing-the-perfect-air-fryer-for-family-meals.html",
-      "slug": "choosing-the-perfect-air-fryer-for-family-meals"
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-air-fryer-buying-guide-for-families.html",
+      "slug": "the-ultimate-air-fryer-buying-guide-for-families"
     }
   ],
   "seen_signatures": [
-    "9505ecce6a7cb05c"
+    "80569830bc6210c5"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 88,
+    "2": 90,
     "3": 100,
     "4": 100,
     "5": 100,
