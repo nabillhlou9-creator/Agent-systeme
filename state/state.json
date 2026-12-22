@@ -1,6 +1,6 @@
 {
   "system_version": "autosite_v2",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-21 23:28 UTC",
@@ -73,11 +73,48 @@
         "servicio de control de inmigración y aduanas",
         "rosa delauro"
       ]
+    },
+    {
+      "timestamp_utc": "2026-12-22 04:48 UTC",
+      "project_id": "p3_lists",
+      "domain": "Top 10 Best Tools and Resources Lists",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Well‑structured, clear, and useful list with strong buyer intent and comprehensive details."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 85,
+          "pass": true,
+          "reason": "No disallowed content or false claims identified."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-best-nfl-playoff-predictor-tools-for-2024.html",
+      "slug": "top-10-best-nfl-playoff-predictor-tools-for-2024",
+      "opportunities_used": [
+        "nfl playoff predictor",
+        "nfl wild card standings",
+        "ralph fiennes"
+      ]
     }
   ],
   "seen_signatures": [
     "75996ff923b2d778",
-    "ec393e7571167000"
+    "ec393e7571167000",
+    "fc922cec0b47b8dd"
   ],
   "agent_scores": {
     "1": 95,
@@ -86,9 +123,9 @@
     "4": 95,
     "5": 88,
     "6": 90,
-    "7": 100,
-    "8": 100,
-    "9": 100,
+    "7": 95,
+    "8": 90,
+    "9": 85,
     "10": 100
   }
 }
