@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -193,13 +193,46 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-22 19:39 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Comprehensive, well‑structured guide with clear buying criteria, feature breakdown, and a solid recommendation. Highly readable and useful for buyers."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "No false claims, no medical promises, no fabricated stats, no copyright violations, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/smart-kitchen-thermometer-buying-guide.html",
+      "slug": "smart-kitchen-thermometer-buying-guide"
     }
   ],
   "seen_signatures": [
     "80569830bc6210c5",
     "785fe89a91cb12eb",
     "b1db530913ffdddb",
-    "6e75226001ab544b"
+    "6e75226001ab544b",
+    "8b52051d309c14f4"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -207,12 +240,13 @@
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
     "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
-    "Food Processors and Stand Mixers (baking, chopping, dough)"
+    "Food Processors and Stand Mixers (baking, chopping, dough)",
+    "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)"
   ],
   "agent_scores": {
-    "1": 70,
+    "1": 95,
     "2": 90,
-    "3": 60,
+    "3": 95,
     "4": 95,
     "5": 86,
     "6": 90,

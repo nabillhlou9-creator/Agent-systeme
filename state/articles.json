@@ -31,6 +31,14 @@
       "project": "p2_kitchen_comparisons",
       "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "smart-kitchen-thermometer-buying-guide",
+      "title": "Smart Kitchen Thermometer Buying Guide",
+      "description": "Discover the best smart kitchen thermometers for precise baking and meat cooking. Learn features, buying tips, and find your perfect fit.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "date": "2026-12-22"
     }
   ]
 }
