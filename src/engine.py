@@ -2,6 +2,7 @@ import os
 import re
 import json
 import time
+import shutil
 import hashlib
 import smtplib
 import imaplib
@@ -18,54 +19,72 @@ ARTICLES_REG = "state/articles.json"
 REVENUE_PATH = "state/revenue.json"
 DOCS_DIR = "docs"
 ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
-SYSTEM_VERSION = "autosite_v2"
+SYSTEM_VERSION = "kitchen_niche_v1"
 
 LLM_DELAY_SECONDS = 2
 MAX_ATTEMPTS = 2
 
 AGENTS = {
-    1: {"name": "Agent 1 - Buying Guides Producer", "role": "producer"},
-    2: {"name": "Agent 2 - Buying Guides QA", "role": "qa"},
-    3: {"name": "Agent 3 - Buying Guides Compliance", "role": "compliance"},
-    4: {"name": "Agent 4 - Comparisons Producer", "role": "producer"},
-    5: {"name": "Agent 5 - Comparisons QA", "role": "qa"},
-    6: {"name": "Agent 6 - Comparisons Compliance", "role": "compliance"},
-    7: {"name": "Agent 7 - Top Lists Producer", "role": "producer"},
-    8: {"name": "Agent 8 - Top Lists QA", "role": "qa"},
-    9: {"name": "Agent 9 - Top Lists Compliance", "role": "compliance"},
+    1: {"name": "Agent 1 - Kitchen Buying Guides Producer", "role": "producer"},
+    2: {"name": "Agent 2 - Kitchen Guides QA", "role": "qa"},
+    3: {"name": "Agent 3 - Kitchen Guides Compliance", "role": "compliance"},
+    4: {"name": "Agent 4 - Kitchen Comparisons Producer", "role": "producer"},
+    5: {"name": "Agent 5 - Kitchen Comparisons QA", "role": "qa"},
+    6: {"name": "Agent 6 - Kitchen Comparisons Compliance", "role": "compliance"},
+    7: {"name": "Agent 7 - Kitchen Top Lists Producer", "role": "producer"},
+    8: {"name": "Agent 8 - Kitchen Top Lists QA", "role": "qa"},
+    9: {"name": "Agent 9 - Kitchen Top Lists Compliance", "role": "compliance"},
     10: {"name": "Agent 10 - Trend Hunter + Revenue Watcher + Manager", "role": "manager"},
 }
 
+KITCHEN_SUB_NICHES = [
+    "Air Fryers (best size for families, easy cleaning, crispy results)",
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+    "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+    "Food Processors and Stand Mixers (baking, chopping, dough)",
+    "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+    "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+]
+
 PROJECTS = [
     {
-        "id": "p1_guides",
-        "domain": "SEO Product Reviews and Buying Guides",
+        "id": "p1_kitchen_guides",
+        "domain": "Kitchen Gadgets Buying Guides",
         "agents": {"producer": 1, "qa": 2, "compliance": 3},
         "brief": (
-            "Write a 900+ word SEO buying-guide article in English targeting a high-buyer-intent keyword "
-            "related to one of the trending topics. Structure: Title, 3-5 H2 sections, at least one H3, "
-            "FAQ section with 3 questions. Include a clear recommendation and mention where to buy. "
-            "Be specific, useful, and original. No false claims."
+            "Write a 900+ word SEO buying-guide article in English about ONE specific kitchen gadget "
+            "(choose from the trending kitchen sub-niches provided). "
+            "Structure: Title, 3-5 H2 sections, at least one H3, an FAQ section with 3 questions. "
+            "Include practical buying criteria (size, power, cleaning, price range), who it is for, "
+            "and a clear final recommendation. End with a strong CTA to check the offer. "
+            "Do NOT invent fake product specs; keep advice general and helpful."
         ),
     },
     {
-        "id": "p2_comparisons",
-        "domain": "X vs Y Comparison Articles",
+        "id": "p2_kitchen_comparisons",
+        "domain": "Kitchen Gadget Comparisons (X vs Y)",
         "agents": {"producer": 4, "qa": 5, "compliance": 6},
         "brief": (
-            "Write an 800+ word English comparison article: X vs Y for two real popular products or services "
-            "related to a trending topic. Include: intro, comparison table as text, pros and cons of each, "
-            "which one to pick and for whom, verdict. Be factual, no false claims, no brand bashing."
+            "Write an 800+ word English comparison article: 'X vs Y' for two popular types or models "
+            "of kitchen gadgets within ONE sub-niche (for example: air fryer vs convection oven, "
+            "blender vs food processor, drip coffee maker vs espresso machine). "
+            "Include: intro, comparison criteria as a text table, pros/cons, who should buy which, "
+            "and a clear verdict. No brand bashing, no fake claims."
         ),
     },
     {
-        "id": "p3_lists",
-        "domain": "Top 10 Best Tools and Resources Lists",
+        "id": "p3_kitchen_lists",
+        "domain": "Top Kitchen Gadgets Lists",
         "agents": {"producer": 7, "qa": 8, "compliance": 9},
         "brief": (
-            "Write an 800+ word English listicle: Top 10 Best Tools, Apps, or Resources for a specific audience. "
-            "Each item: name, short description, key features, who it is for, price range approximate. "
-            "End with a short verdict and recommendation. No false claims."
+            "Write an 800+ word English listicle: 'Top 10 Best Kitchen Gadgets for [Target Audience]' "
+            "(e.g., small kitchens, meal prep beginners, coffee lovers, healthy cooking). "
+            "Each item: gadget type/name category, why it matters, key features to look for, "
+            "who it is for, approximate price range. End with a short verdict and recommendation."
         ),
     },
 ]
@@ -76,16 +95,19 @@ ROLE_INSTRUCTIONS = {
         "Start with 'Title: <article title>' on line 1. "
         "Then 'Description: <meta description max 160 chars>' on line 2. "
         "Then the full article body with markdown headings (## H2, ### H3) and paragraphs. "
+        "Stay strictly inside the Kitchen Gadgets niche. Do not write about unrelated topics. "
         "End with the exact line: AI Disclosure: Yes"
     ),
     "qa": (
-        "You are an independent QA Reviewer. Evaluate clarity, structure, buyer intent, usefulness, "
-        "completeness, and readability. Score 0-100. Award 85+ only for genuinely strong publish-ready articles. "
+        "You are an independent QA Reviewer for a Kitchen Gadgets affiliate site. "
+        "Evaluate clarity, structure, buyer intent, usefulness, completeness, and readability. "
+        "Reject if the topic is not about kitchen gadgets or looks generic. "
+        "Score 0-100. Award 85+ only for genuinely strong publish-ready articles. "
         "Reply ONLY valid JSON: {\"score\": 0-100, \"pass\": true, \"reason\": \"short reason\"}"
     ),
     "compliance": (
-        "You are an independent Compliance Reviewer. Check: no false claims, no medical/legal/financial promises, "
-        "no copyright violations, no fabricated facts, and AI disclosure present. "
+        "You are an independent Compliance Reviewer. Check: no false claims, no medical/health promises, "
+        "no fabricated stats, no copyright violations, and AI disclosure present. "
         "Reply ONLY valid JSON: {\"score\": 0-100, \"pass\": true, \"reason\": \"short reason\"}"
     ),
 }
@@ -143,7 +165,7 @@ def call_llm_groq(prompt):
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
         raise RuntimeError("No GROQ_API_KEY")
-    models = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
+    models = ["openai/gpt-oss-20b", "openai/gpt-120b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
     last_error = None
     for model in models:
         for attempt in range(1, 3):
@@ -151,7 +173,7 @@ def call_llm_groq(prompt):
                 url = "https://api.groq.com/openai/v1/chat/completions"
                 payload = {
                     "model": model,
-                    "temperature": 0.55,
+                    "temperature": 0.6,
                     "messages": [{"role": "user", "content": prompt}],
                 }
                 data = json.dumps(payload).encode("utf-8")
@@ -161,7 +183,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (AutoSite/2.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/1.0)",
                     },
                     method="POST",
                 )
@@ -190,7 +212,7 @@ def call_llm_gemini(prompt):
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.55},
+                    "generationConfig": {"temperature": 0.6},
                 }
                 data = json.dumps(payload).encode("utf-8")
                 req = urllib.request.Request(
@@ -198,7 +220,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (AutoSite/2.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/1.0)",
                     },
                     method="POST",
                 )
@@ -224,33 +246,42 @@ def ask_llm(prompt):
     return call_llm_gemini(prompt)
 
 
-def fetch_rss(url, limit=5):
+def pick_sub_niche(state):
+    used = state.get("used_sub_niches", [])
+    remaining = [s for s in KITCHEN_SUB_NICHES if s not in used]
+    if not remaining:
+        state["used_sub_niches"] = []
+        remaining = KITCHEN_SUB_NICHES[:]
+    chosen = remaining[0]
+    state.setdefault("used_sub_niches", []).append(chosen)
+    return chosen
+
+
+def fetch_rss(url, limit=4):
     items = []
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (AutoSite/2.0)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (KitchenSite/1.0)"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = resp.read()
         root = ET.fromstring(data)
         for item in root.findall(".//item")[:limit]:
             title = item.findtext("title") or ""
             if title.strip():
-                items.append({"title": title.strip()[:140], "source": url.split("/")[2]})
+                items.append({"title": title.strip()[:140], "source": "Google Trends"})
     except Exception as e:
         print("RSS error:", url, e)
     return items
 
 
-def hunt_traffic_opportunities():
+def hunt_kitchen_trends():
     sources = [
         "https://trends.google.com/trending/rss?geo=US",
-        "https://www.producthunt.com/feed",
-        "https://hnrss.org/frontpage",
-        "https://news.google.com/rss/search?q=best+tools+buy+guide+2026&hl=en-US&gl=US&ceid=US:en",
+        "https://news.google.com/rss/search?q=air+fryer+OR+blender+OR+kitchen+gadgets+review&hl=en-US&gl=US&ceid=US:en",
     ]
     opps = []
     for url in sources:
-        opps.extend(fetch_rss(url, limit=4))
-    return opps[:12]
+        opps.extend(fetch_rss(url, limit=3))
+    return opps[:6]
 
 
 def extract_json(text):
@@ -409,16 +440,16 @@ footer{{max-width:760px;margin:auto;padding:20px;text-align:center;color:#94a3b8
 </style>
 </head>
 <body>
-<header><a href="../index.html">Back to all guides</a></header>
+<header><a href="../index.html">Back to Kitchen Guides</a></header>
 <main>
 <h1>{html_lib.escape(title)}</h1>
 {body_html}
 <div class="cta-box">
-<a class="cta" href="{html_lib.escape(affiliate_link)}" target="_blank" rel="nofollow sponsored">See Best Offer</a>
+<a class="cta" href="{html_lib.escape(affiliate_link)}" target="_blank" rel="nofollow sponsored">See Best Kitchen Offer</a>
 <p class="disclosure">Affiliate disclosure: we may earn a commission if you buy through this link. AI-assisted content.</p>
 </div>
 </main>
-<footer>AutoSite - AI-assisted original content</footer>
+<footer>Smart Kitchen Gear - AI-assisted original content</footer>
 </body>
 </html>"""
 
@@ -437,7 +468,7 @@ def index_page_html(site_title, articles, base_url):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{html_lib.escape(site_title)}</title>
-<meta name="description" content="{html_lib.escape(site_title)} - honest buying guides, comparisons, and top lists.">
+<meta name="description" content="Honest buying guides and reviews for smart kitchen gadgets: air fryers, blenders, coffee makers, and more.">
 <style>
 body{{font-family:-apple-system,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}}
 main{{max-width:800px;margin:auto;padding:40px 20px}}
@@ -452,7 +483,7 @@ footer{{text-align:center;padding:20px;color:#64748b;font-size:0.85rem}}
 <body>
 <main>
 <h1>{html_lib.escape(site_title)}</h1>
-<p style="color:#94a3b8">Honest buying guides, comparisons, and top lists. Updated automatically.</p>
+<p style="color:#94a3b8">Honest guides and comparisons for smart kitchen gadgets. Updated automatically.</p>
 <ul>{list_html}</ul>
 </main>
 <footer>Affiliate disclosure: we may earn commissions. AI-assisted content.</footer>
@@ -480,7 +511,7 @@ def save_article(slug, title, description, body_html, affiliate_link, base_url):
 
 
 def rebuild_site(articles_reg, base_url):
-    site_title = os.environ.get("SITE_TITLE", "Smart Buyer Guides").strip() or "Smart Buyer Guides"
+    site_title = os.environ.get("SITE_TITLE", "Smart Kitchen Gear").strip() or "Smart Kitchen Gear"
     os.makedirs(DOCS_DIR, exist_ok=True)
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_page_html(site_title, articles_reg.get("articles", []), base_url))
@@ -504,20 +535,20 @@ def parse_title_description(draft, fallback_title):
     return title, desc, "\n".join(body_lines)
 
 
-def run_project(project, state, opportunities, articles_reg, base_url, affiliate_link):
+def run_project(project, state, articles_reg, base_url, affiliate_link):
     producer_id = project["agents"]["producer"]
     qa_id = project["agents"]["qa"]
     comp_id = project["agents"]["compliance"]
 
-    trend_text = "\n".join(f"- {o['title']} ({o['source']})" for o in opportunities[:6]) or "No trending topics."
+    sub_niche = pick_sub_niche(state)
+    print(f"=== {project['id']} | Sub-niche: {sub_niche} | Agents {producer_id},{qa_id},{comp_id} ===")
 
-    print(f"=== {project['id']} | Agents {producer_id},{qa_id},{comp_id} ===")
     prod_prompt = (
         f"{ROLE_INSTRUCTIONS['producer']}\n\n"
         f"Project: {project['domain']}\n"
         f"Brief: {project['brief']}\n\n"
-        f"Trending topics to pick from:\n{trend_text}\n\n"
-        "Pick the topic with the highest buyer intent and write the full article."
+        f"FOCUS STRICTLY ON THIS KITCHEN SUB-NICHE: {sub_niche}\n\n"
+        "Write a complete, high-value article in English that a buyer would actually use before purchasing."
     )
     draft = ask_llm(prod_prompt)
     dedup_ok = build_signature(draft) not in state.get("seen_signatures", [])
@@ -532,7 +563,7 @@ def run_project(project, state, opportunities, articles_reg, base_url, affiliate
             rev_prompt = (
                 f"You are Agent {rev_id} ({AGENTS[rev_id]['name']}).\n"
                 f"{ROLE_INSTRUCTIONS[role]}\n\n"
-                f"Project: {project['domain']}\nArticle:\n{draft}\n\n"
+                f"Project: {project['domain']}\nSub-niche: {sub_niche}\nArticle:\n{draft}\n\n"
                 "Reply ONLY valid JSON."
             )
             raw = ask_llm(rev_prompt)
@@ -563,6 +594,7 @@ def run_project(project, state, opportunities, articles_reg, base_url, affiliate
     result = {
         "project_id": project["id"],
         "domain": project["domain"],
+        "sub_niche": sub_niche,
         "agents": [producer_id, qa_id, comp_id],
         "attempts": attempt,
         "votes": votes,
@@ -584,6 +616,7 @@ def run_project(project, state, opportunities, articles_reg, base_url, affiliate
             "title": title,
             "description": desc,
             "project": project["id"],
+            "sub_niche": sub_niche,
             "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         })
         save_json(ARTICLES_REG, articles_reg)
@@ -601,13 +634,19 @@ def run_project(project, state, opportunities, articles_reg, base_url, affiliate
 def run_cycle():
     state = load_json(STATE_PATH, default_state())
     if state.get("system_version") != SYSTEM_VERSION:
+        print("New version detected: cleaning old articles and switching to Kitchen Niche...")
+        if os.path.exists(ARTICLES_DIR):
+            shutil.rmtree(ARTICLES_DIR)
+        save_json(ARTICLES_REG, default_articles())
         state = default_state()
+        save_json(STATE_PATH, state)
+
     for i in range(1, 11):
         state.setdefault("agent_scores", {}).setdefault(str(i), 100)
 
     articles_reg = load_json(ARTICLES_REG, default_articles())
     base_url = site_base_url()
-    affiliate_link = os.environ.get("AFFILIATE_LINK", "").strip() or "https://example.com/REPLACE-WITH-YOUR-AFFILIATE-LINK"
+    affiliate_link = os.environ.get("AFFILIATE_LINK", "").strip() or "https://www.amazon.com/s?k=kitchen+gadgets"
 
     new_sales, rev = check_revenue_in_gmail()
     if new_sales:
@@ -619,12 +658,9 @@ def run_cycle():
         except Exception as e:
             print("Alert mail error:", e)
 
-    opps = hunt_traffic_opportunities()
-    print(f"Traffic opportunities found: {len(opps)}")
-
     idx = int(state.get("next_project_index", 0)) % len(PROJECTS)
     project = PROJECTS[idx]
-    result = run_project(project, state, opps, articles_reg, base_url, affiliate_link)
+    result = run_project(project, state, articles_reg, base_url, affiliate_link)
 
     rebuild_site(articles_reg, base_url)
 
@@ -632,25 +668,19 @@ def run_cycle():
     state.setdefault("history", []).append({
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         **result,
-        "opportunities_used": [o["title"] for o in opps[:3]],
     })
     state["agent_scores"]["10"] = 100
     save_json(STATE_PATH, state)
 
     total_articles = len(articles_reg.get("articles", []))
     lines = [
-        "📊 تقرير Agent 10 - موقع SEO الأوتوماتيكي",
+        "📊 تقرير Agent 10 - Smart Kitchen Gear (نيش أدوات المطبخ)",
         f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-        "",
-        "🎯 فرص ترند مستعملة:",
-    ]
-    for o in opps[:5]:
-        lines.append(f"- [{o['source']}] {o['title']}")
-    lines += [
         "",
         f"💰 مبيعات/عمولات جديدة: {len(new_sales)} | المجموع: {len(rev.get('sales', []))}",
         "",
         f"📝 المشروع المنفذ: {project['domain']}",
+        f"🍳 النيش الفرعي: {result['sub_niche']}",
         f"- القرار: {'3/3 ✅' if result['approved'] else 'مرفوض ❌'} | محاولات: {result['attempts']}",
     ]
     for v in result["votes"]:
@@ -664,12 +694,12 @@ def run_cycle():
         f"🏠 الصفحة الرئيسية: {base_url}/",
         f"🔁 المشروع القادم: {PROJECTS[state['next_project_index']]['domain']}",
         "",
-        f"⚠️ تنبيه: {'رابط الأفلييت مضبوط ✅' if 'example.com' not in affiliate_link else 'AFFILIATE_LINK ماشي مضبوط! زيدو فـ GitHub Secrets'}"
+        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'amazon.com/s?k' not in affiliate_link else 'مازال رابط افتراضي - بدلو بـ AFFILIATE_LINK ديالك'}",
     ]
 
     try:
         send_email(
-            f"📊 Agent 10 - {project['id']} ({'3/3' if result['approved'] else '❌'}) + 🎯 {len(opps)} فرصة",
+            f"📊 Agent 10 - {project['id']} ({'3/3' if result['approved'] else '❌'}) - Kitchen",
             "\n".join(lines)
         )
         print("Report sent.")
