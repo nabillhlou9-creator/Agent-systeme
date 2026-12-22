@@ -1,6 +1,6 @@
 {
   "system_version": "autosite_v2",
-  "next_project_index": 1,
+  "next_project_index": 2,
   "history": [
     {
       "timestamp_utc": "2026-12-21 23:28 UTC",
@@ -145,13 +145,50 @@
         "charlie kirk",
         "paul atreides"
       ]
+    },
+    {
+      "timestamp_utc": "2026-12-22 12:52 UTC",
+      "project_id": "p2_comparisons",
+      "domain": "X vs Y Comparison Articles",
+      "agents": [
+        4,
+        5,
+        6
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 5,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well-structured, buyer-focused, useful details."
+        },
+        {
+          "agent_id": 6,
+          "role": "compliance",
+          "score": 90,
+          "pass": true,
+          "reason": "No false claims, no prohibited content, AI disclosure present"
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/bosch-compress-7000i-vs-vaillant-ecotec-plus-which-heat-pump.html",
+      "slug": "bosch-compress-7000i-vs-vaillant-ecotec-plus-which-heat-pump",
+      "opportunities_used": [
+        "weather",
+        "clima",
+        "bahama breeze"
+      ]
     }
   ],
   "seen_signatures": [
     "75996ff923b2d778",
     "ec393e7571167000",
     "fc922cec0b47b8dd",
-    "c3c49a9adce3e778"
+    "c3c49a9adce3e778",
+    "1cfaa8cdc130af07"
   ],
   "agent_scores": {
     "1": 95,
