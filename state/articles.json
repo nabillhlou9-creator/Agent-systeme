@@ -47,6 +47,14 @@
       "project": "p2_kitchen_comparisons",
       "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "the-ultimate-slow-cooker-buying-guide-for-busy-home-cooks",
+      "title": "The Ultimate Slow Cooker Buying Guide for Busy Home Cooks",
+      "description": "Discover the best slow cookers for weeknight dinners, one‑pot meals, and easy cleanup. Get expert tips on size, power, price, and more.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "date": "2026-12-22"
     }
   ]
 }
