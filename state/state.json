@@ -1,205 +1,56 @@
 {
-  "system_version": "autosite_v2",
-  "next_project_index": 2,
+  "system_version": "kitchen_niche_v1",
+  "next_project_index": 1,
   "history": [
     {
-      "timestamp_utc": "2026-12-21 23:28 UTC",
-      "project_id": "p1_guides",
-      "domain": "SEO Product Reviews and Buying Guides",
+      "timestamp_utc": "2026-12-22 15:40 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "agents": [
         1,
         2,
         3
       ],
-      "attempts": 1,
+      "attempts": 2,
       "votes": [
         {
           "agent_id": 2,
           "role": "qa",
-          "score": 88,
+          "score": 86,
           "pass": true,
-          "reason": "Well‑structured, comprehensive guide with actionable tips"
+          "reason": "Comprehensive, well‑structured guide with clear buyer intent and useful details; minor issues like an incomplete final sentence and placeholder brand keep it just above the publish‑ready threshold."
         },
         {
           "agent_id": 3,
           "role": "compliance",
-          "score": 95,
-          "pass": true,
-          "reason": "No false claims, no medical/legal/financial promises, no copyright violations, AI disclosure present"
-        }
-      ],
-      "approved": true,
-      "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/how-to-score-the-best-knicks-vs-cavaliers-tickets-a-complete.html",
-      "slug": "how-to-score-the-best-knicks-vs-cavaliers-tickets-a-complete",
-      "opportunities_used": [
-        "knicks vs cavaliers",
-        "blues vs panthers",
-        "blue jackets vs flyers"
-      ]
-    },
-    {
-      "timestamp_utc": "2026-12-22 00:55 UTC",
-      "project_id": "p2_comparisons",
-      "domain": "X vs Y Comparison Articles",
-      "agents": [
-        4,
-        5,
-        6
-      ],
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 5,
-          "role": "qa",
-          "score": 88,
-          "pass": true,
-          "reason": "Clear, well‑structured, and highly useful comparison with solid buyer guidance."
-        },
-        {
-          "agent_id": 6,
-          "role": "compliance",
           "score": 90,
           "pass": true,
-          "reason": "No false claims, no disallowed content, AI disclosure present"
+          "reason": "Compliant, no false claims or disallowed content"
         }
       ],
       "approved": true,
       "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/kkw-beauty-vs-kkw-fragrance-which-kim-kardashian-product-is-.html",
-      "slug": "kkw-beauty-vs-kkw-fragrance-which-kim-kardashian-product-is-",
-      "opportunities_used": [
-        "robert downey jr",
-        "servicio de control de inmigración y aduanas",
-        "rosa delauro"
-      ]
-    },
-    {
-      "timestamp_utc": "2026-12-22 04:48 UTC",
-      "project_id": "p3_lists",
-      "domain": "Top 10 Best Tools and Resources Lists",
-      "agents": [
-        7,
-        8,
-        9
-      ],
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 8,
-          "role": "qa",
-          "score": 90,
-          "pass": true,
-          "reason": "Well‑structured, clear, and useful list with strong buyer intent and comprehensive details."
-        },
-        {
-          "agent_id": 9,
-          "role": "compliance",
-          "score": 85,
-          "pass": true,
-          "reason": "No disallowed content or false claims identified."
-        }
-      ],
-      "approved": true,
-      "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-best-nfl-playoff-predictor-tools-for-2024.html",
-      "slug": "top-10-best-nfl-playoff-predictor-tools-for-2024",
-      "opportunities_used": [
-        "nfl playoff predictor",
-        "nfl wild card standings",
-        "ralph fiennes"
-      ]
-    },
-    {
-      "timestamp_utc": "2026-12-22 08:52 UTC",
-      "project_id": "p1_guides",
-      "domain": "SEO Product Reviews and Buying Guides",
-      "agents": [
-        1,
-        2,
-        3
-      ],
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 2,
-          "role": "qa",
-          "score": 90,
-          "pass": true,
-          "reason": "Well‑structured, clear, and comprehensive guide that covers all key buyer needs with actionable tips and useful tables. Minor stylistic tweaks could improve polish, but overall publish‑ready."
-        },
-        {
-          "agent_id": 3,
-          "role": "compliance",
-          "score": 100,
-          "pass": true,
-          "reason": "No false claims, no medical/legal/financial promises, no copyright violations, AI disclosure present."
-        }
-      ],
-      "approved": true,
-      "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-selena-gomez-concert-merchandise-buying-guide-f.html",
-      "slug": "the-ultimate-selena-gomez-concert-merchandise-buying-guide-f",
-      "opportunities_used": [
-        "selena gomez",
-        "charlie kirk",
-        "paul atreides"
-      ]
-    },
-    {
-      "timestamp_utc": "2026-12-22 12:52 UTC",
-      "project_id": "p2_comparisons",
-      "domain": "X vs Y Comparison Articles",
-      "agents": [
-        4,
-        5,
-        6
-      ],
-      "attempts": 1,
-      "votes": [
-        {
-          "agent_id": 5,
-          "role": "qa",
-          "score": 88,
-          "pass": true,
-          "reason": "Clear, well-structured, buyer-focused, useful details."
-        },
-        {
-          "agent_id": 6,
-          "role": "compliance",
-          "score": 90,
-          "pass": true,
-          "reason": "No false claims, no prohibited content, AI disclosure present"
-        }
-      ],
-      "approved": true,
-      "status": "APPROVED_3_OF_3",
-      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/bosch-compress-7000i-vs-vaillant-ecotec-plus-which-heat-pump.html",
-      "slug": "bosch-compress-7000i-vs-vaillant-ecotec-plus-which-heat-pump",
-      "opportunities_used": [
-        "weather",
-        "clima",
-        "bahama breeze"
-      ]
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/kitchen-gadgets-buying-guides.html",
+      "slug": "kitchen-gadgets-buying-guides"
     }
   ],
   "seen_signatures": [
-    "75996ff923b2d778",
-    "ec393e7571167000",
-    "fc922cec0b47b8dd",
-    "c3c49a9adce3e778",
-    "1cfaa8cdc130af07"
+    "f96883781a24caa0"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 90,
-    "3": 100,
-    "4": 95,
-    "5": 88,
-    "6": 90,
-    "7": 95,
-    "8": 90,
-    "9": 85,
+    "2": 86,
+    "3": 90,
+    "4": 100,
+    "5": 100,
+    "6": 100,
+    "7": 100,
+    "8": 100,
+    "9": 100,
     "10": 100
-  }
+  },
+  "used_sub_niches": [
+    "Air Fryers (best size for families, easy cleaning, crispy results)"
+  ]
 }

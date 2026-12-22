@@ -1,38 +1,11 @@
 {
   "articles": [
     {
-      "slug": "how-to-score-the-best-knicks-vs-cavaliers-tickets-a-complete",
-      "title": "How to Score the Best Knicks vs Cavaliers Tickets – A Complete Buying Guide",
-      "description": "Find the best seats, prices, and buying tips for the Knicks vs Cavaliers game. Get expert advice on where to buy, avoid scams, and maximize value.",
-      "project": "p1_guides",
-      "date": "2026-12-21"
-    },
-    {
-      "slug": "kkw-beauty-vs-kkw-fragrance-which-kim-kardashian-product-is-",
-      "title": "KKW Beauty vs. KKW Fragrance: Which Kim Kardashian Product Is Right for You?",
-      "description": "Compare KKW Beauty and KKW Fragrance: ingredients, price, performance, and who should buy each. Find out which Kim Kardashian line fits your style and budget.",
-      "project": "p2_comparisons",
-      "date": "2026-12-22"
-    },
-    {
-      "slug": "top-10-best-nfl-playoff-predictor-tools-for-2024",
-      "title": "Top 10 Best NFL Playoff Predictor Tools for 2024",
-      "description": "Discover the best apps, websites, and data services to forecast NFL playoff outcomes. From advanced stats to AI‑driven models, find the perfect tool for your betting or fantasy nee",
-      "project": "p3_lists",
-      "date": "2026-12-22"
-    },
-    {
-      "slug": "the-ultimate-selena-gomez-concert-merchandise-buying-guide-f",
-      "title": "The Ultimate Selena Gomez Concert & Merchandise Buying Guide for 2024",
-      "description": "Discover the best ways to purchase Selena Gomez concert tickets, official merch, and exclusive collectibles. Get insider tips, pricing, and where to buy.",
-      "project": "p1_guides",
-      "date": "2026-12-22"
-    },
-    {
-      "slug": "bosch-compress-7000i-vs-vaillant-ecotec-plus-which-heat-pump",
-      "title": "Bosch Compress 7000i vs Vaillant ecoTEC Plus: Which Heat Pump Should You Choose?",
-      "description": "Compare Bosch Compress 7000i and Vaillant ecoTEC Plus heat pumps – features, pros & cons, price, efficiency, and who should pick each.",
-      "project": "p2_comparisons",
+      "slug": "kitchen-gadgets-buying-guides",
+      "title": "Kitchen Gadgets Buying Guides",
+      "description": "",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "date": "2026-12-22"
     }
   ]
