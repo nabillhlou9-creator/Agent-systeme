@@ -71,6 +71,14 @@
       "project": "p3_kitchen_lists",
       "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
       "date": "2026-12-22"
+    },
+    {
+      "slug": "kitchen-gadgets-buying-guides",
+      "title": "Kitchen Gadgets Buying Guides",
+      "description": "Title: The Ultimate Beginner’s Guide to Automatic Espresso Machines Meta‑Description: Discover what to look for in an automatic espresso machine, from size and",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "date": "2026-12-22"
     }
   ]
 }

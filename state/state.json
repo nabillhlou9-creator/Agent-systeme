@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -385,6 +385,38 @@
       "status": "APPROVED_3_OF_3",
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-blenders-for-smoothies-ice-and-quiet-power.html",
       "slug": "top-10-blenders-for-smoothies-ice-and-quiet-power"
+    },
+    {
+      "timestamp_utc": "2026-12-22 20:48 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured guide with detailed feature breakdown, maintenance tips, and specific product recommendations, demonstrating strong buyer intent and usefulness."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "No false claims, no medical promises, no fabricated stats, no copyright violations, AI disclosure present"
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/kitchen-gadgets-buying-guides.html",
+      "slug": "kitchen-gadgets-buying-guides"
     }
   ],
   "seen_signatures": [
@@ -396,15 +428,17 @@
     "49d7668e1085007a",
     "0250bc462c7220e1",
     "d67b5d1d1f8c54ab",
-    "5f63fc2fecd8be12"
+    "5f63fc2fecd8be12",
+    "b1178167d9b2e7d5"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 92,
+    "2": 88,
     "3": 95,
     "4": 95,
     "5": 90,
