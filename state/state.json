@@ -1,6 +1,6 @@
 {
   "system_version": "autosite_v2",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-21 23:28 UTC",
@@ -109,17 +109,54 @@
         "nfl wild card standings",
         "ralph fiennes"
       ]
+    },
+    {
+      "timestamp_utc": "2026-12-22 08:52 UTC",
+      "project_id": "p1_guides",
+      "domain": "SEO Product Reviews and Buying Guides",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Well‑structured, clear, and comprehensive guide that covers all key buyer needs with actionable tips and useful tables. Minor stylistic tweaks could improve polish, but overall publish‑ready."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 100,
+          "pass": true,
+          "reason": "No false claims, no medical/legal/financial promises, no copyright violations, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-selena-gomez-concert-merchandise-buying-guide-f.html",
+      "slug": "the-ultimate-selena-gomez-concert-merchandise-buying-guide-f",
+      "opportunities_used": [
+        "selena gomez",
+        "charlie kirk",
+        "paul atreides"
+      ]
     }
   ],
   "seen_signatures": [
     "75996ff923b2d778",
     "ec393e7571167000",
-    "fc922cec0b47b8dd"
+    "fc922cec0b47b8dd",
+    "c3c49a9adce3e778"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 88,
-    "3": 95,
+    "2": 90,
+    "3": 100,
     "4": 95,
     "5": 88,
     "6": 90,
