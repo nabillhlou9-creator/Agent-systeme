@@ -19,7 +19,7 @@ ARTICLES_REG = "state/articles.json"
 REVENUE_PATH = "state/revenue.json"
 DOCS_DIR = "docs"
 ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
-SYSTEM_VERSION = "kitchen_niche_v1"
+SYSTEM_VERSION = "kitchen_niche_v2"
 
 LLM_DELAY_SECONDS = 2
 MAX_ATTEMPTS = 2
@@ -131,6 +131,7 @@ def default_state():
         "next_project_index": 0,
         "history": [],
         "seen_signatures": [],
+        "used_sub_niches": [],
         "agent_scores": {str(i): 100 for i in range(1, 11)},
     }
 
@@ -165,7 +166,7 @@ def call_llm_groq(prompt):
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
         raise RuntimeError("No GROQ_API_KEY")
-    models = ["openai/gpt-oss-20b", "openai/gpt-120b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
+    models = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
     last_error = None
     for model in models:
         for attempt in range(1, 3):
@@ -183,7 +184,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/1.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/2.0)",
                     },
                     method="POST",
                 )
@@ -220,7 +221,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/1.0)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/2.0)",
                     },
                     method="POST",
                 )
@@ -255,33 +256,6 @@ def pick_sub_niche(state):
     chosen = remaining[0]
     state.setdefault("used_sub_niches", []).append(chosen)
     return chosen
-
-
-def fetch_rss(url, limit=4):
-    items = []
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (KitchenSite/1.0)"})
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = resp.read()
-        root = ET.fromstring(data)
-        for item in root.findall(".//item")[:limit]:
-            title = item.findtext("title") or ""
-            if title.strip():
-                items.append({"title": title.strip()[:140], "source": "Google Trends"})
-    except Exception as e:
-        print("RSS error:", url, e)
-    return items
-
-
-def hunt_kitchen_trends():
-    sources = [
-        "https://trends.google.com/trending/rss?geo=US",
-        "https://news.google.com/rss/search?q=air+fryer+OR+blender+OR+kitchen+gadgets+review&hl=en-US&gl=US&ceid=US:en",
-    ]
-    opps = []
-    for url in sources:
-        opps.extend(fetch_rss(url, limit=3))
-    return opps[:6]
 
 
 def extract_json(text):
@@ -526,12 +500,26 @@ def parse_title_description(draft, fallback_title):
     desc = ""
     body_lines = []
     for line in draft.split("\n"):
-        if line.strip().lower().startswith("title:"):
-            title = line.split(":", 1)[1].strip()[:90]
-        elif line.strip().lower().startswith("description:"):
-            desc = line.split(":", 1)[1].strip()[:180]
+        clean = re.sub(r"^[#*\s]+", "", line).strip()
+        clean = clean.replace("**", "").strip()
+        low = clean.lower()
+        if low.startswith("title:"):
+            title = clean.split(":", 1)[1].strip()[:90]
+        elif low.startswith("description:") or low.startswith("meta description:"):
+            desc = clean.split(":", 1)[1].strip()[:180]
         else:
             body_lines.append(line)
+
+    if title == fallback_title:
+        for line in draft.split("\n"):
+            if line.strip().startswith("# "):
+                title = line.strip()[2:].strip()[:90]
+                break
+
+    if not desc:
+        joined = " ".join([re.sub(r"[#*_`]", "", l).strip() for l in body_lines if l.strip()])
+        desc = joined[:160]
+
     return title, desc, "\n".join(body_lines)
 
 
@@ -634,7 +622,7 @@ def run_project(project, state, articles_reg, base_url, affiliate_link):
 def run_cycle():
     state = load_json(STATE_PATH, default_state())
     if state.get("system_version") != SYSTEM_VERSION:
-        print("New version detected: cleaning old articles and switching to Kitchen Niche...")
+        print("New version detected: cleaning old articles and rebuilding site...")
         if os.path.exists(ARTICLES_DIR):
             shutil.rmtree(ARTICLES_DIR)
         save_json(ARTICLES_REG, default_articles())
@@ -694,7 +682,7 @@ def run_cycle():
         f"🏠 الصفحة الرئيسية: {base_url}/",
         f"🔁 المشروع القادم: {PROJECTS[state['next_project_index']]['domain']}",
         "",
-        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'amazon.com/s?k' not in affiliate_link else 'مازال رابط افتراضي - بدلو بـ AFFILIATE_LINK ديالك'}",
+        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'amazon.com/s?k' not in affiliate_link else 'مازال رابط افتراضي'}",
     ]
 
     try:
