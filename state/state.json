@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 1,
+  "next_project_index": 2,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -513,6 +513,38 @@
       "status": "APPROVED_3_OF_3",
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-stand-mixer-buying-guide.html",
       "slug": "the-ultimate-stand-mixer-buying-guide"
+    },
+    {
+      "timestamp_utc": "2026-12-23 08:52 UTC",
+      "project_id": "p2_kitchen_comparisons",
+      "domain": "Kitchen Gadget Comparisons (X vs Y)",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "agents": [
+        4,
+        5,
+        6
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 5,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Comprehensive, clear, structured comparison with actionable buyer guidance."
+        },
+        {
+          "agent_id": 6,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "Article contains no false claims, medical promises, fabricated stats, copyright violations, and includes AI disclosure."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/instant-read-vs-smart-probe-meat-thermometers.html",
+      "slug": "instant-read-vs-smart-probe-meat-thermometers"
     }
   ],
   "seen_signatures": [
@@ -528,7 +560,8 @@
     "b1178167d9b2e7d5",
     "b9d16174f0474167",
     "6a698b05a1e2478a",
-    "e2ff5a13b870740b"
+    "e2ff5a13b870740b",
+    "03fae9264a39d000"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -536,7 +569,8 @@
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
     "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
-    "Food Processors and Stand Mixers (baking, chopping, dough)"
+    "Food Processors and Stand Mixers (baking, chopping, dough)",
+    "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)"
   ],
   "agent_scores": {
     "1": 95,

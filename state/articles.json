@@ -103,6 +103,14 @@
       "project": "p1_kitchen_guides",
       "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
       "date": "2026-12-23"
+    },
+    {
+      "slug": "instant-read-vs-smart-probe-meat-thermometers",
+      "title": "Instant-Read vs Smart Probe Meat Thermometers",
+      "description": "Compare instant-read and smart probe meat thermometers to find the right tool for accurate cooking, connectivity, and convenience.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "date": "2026-12-23"
     }
   ]
 }
