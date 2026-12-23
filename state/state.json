@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -577,6 +577,38 @@
       "status": "APPROVED_3_OF_3",
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-best-kitchen-gadgets-for-small-kitchens.html",
       "slug": "top-10-best-kitchen-gadgets-for-small-kitchens"
+    },
+    {
+      "timestamp_utc": "2026-12-23 16:46 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Comprehensive guide with clear structure, actionable advice, and strong buyer intent."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "No false claims, no medical/health promises, no fabricated stats, AI disclosed."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-guide-to-choosing-a-home-soda-maker.html",
+      "slug": "the-ultimate-guide-to-choosing-a-home-soda-maker"
     }
   ],
   "seen_signatures": [
@@ -594,7 +626,8 @@
     "6a698b05a1e2478a",
     "e2ff5a13b870740b",
     "03fae9264a39d000",
-    "942cf163ad453ed0"
+    "942cf163ad453ed0",
+    "8cc7d657d023874b"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -604,12 +637,13 @@
     "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
     "Food Processors and Stand Mixers (baking, chopping, dough)",
     "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
-    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)"
+    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 92,
-    "3": 100,
+    "2": 90,
+    "3": 95,
     "4": 95,
     "5": 90,
     "6": 95,

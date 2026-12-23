@@ -119,6 +119,14 @@
       "project": "p3_kitchen_lists",
       "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
       "date": "2026-12-23"
+    },
+    {
+      "slug": "the-ultimate-guide-to-choosing-a-home-soda-maker",
+      "title": "The Ultimate Guide to Choosing a Home Soda Maker",
+      "description": "Discover how to pick the perfect soda maker for fresh, sparkling drinks at home. Learn about features, price, and maintenance to make an informed purchase.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "date": "2026-12-23"
     }
   ]
 }
