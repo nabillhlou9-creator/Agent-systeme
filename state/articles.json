@@ -111,6 +111,14 @@
       "project": "p2_kitchen_comparisons",
       "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
       "date": "2026-12-23"
+    },
+    {
+      "slug": "top-10-best-kitchen-gadgets-for-small-kitchens",
+      "title": "Top 10 Best Kitchen Gadgets for Small Kitchens",
+      "description": "Discover the best knife sets and cutting boards for compact spaces, featuring space‑saving designs, durability, and essential features for every home cook.",
+      "project": "p3_kitchen_lists",
+      "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+      "date": "2026-12-23"
     }
   ]
 }
