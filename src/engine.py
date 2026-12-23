@@ -2,12 +2,12 @@ import os
 import re
 import json
 import time
-import shutil
 import hashlib
 import smtplib
 import imaplib
 import email
 import html as html_lib
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from email.header import decode_header
@@ -19,7 +19,7 @@ ARTICLES_REG = "state/articles.json"
 REVENUE_PATH = "state/revenue.json"
 DOCS_DIR = "docs"
 ARTICLES_DIR = os.path.join(DOCS_DIR, "articles")
-SYSTEM_VERSION = "kitchen_niche_v4"
+SYSTEM_VERSION = "kitchen_niche_v5"
 
 LLM_DELAY_SECONDS = 2
 MAX_ATTEMPTS = 2
@@ -184,7 +184,7 @@ def call_llm_groq(prompt):
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {key}",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.1)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/5.0)",
                     },
                     method="POST",
                 )
@@ -221,7 +221,7 @@ def call_llm_gemini(prompt):
                     data=data,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0 (KitchenSite/4.1)",
+                        "User-Agent": "Mozilla/5.0 (KitchenSite/5.0)",
                     },
                     method="POST",
                 )
@@ -453,8 +453,117 @@ def site_base_url():
     return "https://example.github.io/auto-site"
 
 
-def article_page_html(title, description, body_html, affiliate_link, base_url, slug):
+def parse_affiliate_link(link):
+    default_tag = "smartkitch034-20"
+    default_base = "https://www.amazon.ae"
+    if not link:
+        return default_base, default_tag
+    try:
+        parsed = urllib.parse.urlparse(link)
+        qs = urllib.parse.parse_qs(parsed.query)
+        tag = (qs.get("tag") or [default_tag])[0]
+        base = f"{parsed.scheme}://{parsed.netloc}" if parsed.netloc else default_base
+        return base, tag
+    except Exception:
+        return default_base, default_tag
+
+
+def extract_search_query(sub_niche, title):
+    text = f"{sub_niche or ''} {title or ''}".lower()
+    mapping = [
+        (["air fryer"], "air fryer"),
+        (["blender"], "blender"),
+        (["espresso", "coffee machine"], "espresso machine"),
+        (["meal prep", "food container", "organizer"], "meal prep containers"),
+        (["kettle"], "electric kettle"),
+        (["toaster"], "toaster"),
+        (["food processor"], "food processor"),
+        (["stand mixer", "mixer"], "stand mixer"),
+        (["scale"], "kitchen scale"),
+        (["thermometer"], "kitchen thermometer"),
+        (["knife", "knives"], "knife set"),
+        (["cutting board"], "cutting board"),
+        (["juicer"], "juicer"),
+        (["soda maker"], "soda maker"),
+        (["slow cooker", "multi-cooker"], "slow cooker"),
+    ]
+    for keys, query in mapping:
+        if any(k in text for k in keys):
+            return query
+    words = re.sub(r"[^a-z0-9\s]", " ", (title or "kitchen gadgets").lower()).split()
+    stop = {"the", "and", "for", "with", "best", "top", "guide", "ultimate", "vs", "your", "you", "which", "is", "right", "a", "to", "of", "in", "on"}
+    filtered = [w for w in words if w not in stop][:3]
+    return " ".join(filtered) if filtered else "kitchen gadgets"
+
+
+def make_affiliate_url(base, tag, query):
+    return f"{base}/s?k={urllib.parse.quote_plus(query)}&tag={tag}"
+
+
+def extract_faq_schema(body_html):
+    pairs = re.findall(r"<h3[^>]*>(.*?\?)</h3>\s*<p[^>]*>(.*?)</p>", body_html, flags=re.DOTALL | re.IGNORECASE)
+    entities = []
+    for q, a in pairs[:6]:
+        q_clean = re.sub(r"<[^>]+>", "", q).strip()
+        a_clean = re.sub(r"<[^>]+>", "", a).strip()
+        if q_clean and a_clean:
+            entities.append({
+                "@type": "Question",
+                "name": q_clean,
+                "acceptedAnswer": {"@type": "Answer", "text": a_clean}
+            })
+    if not entities:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": entities}
+
+
+def article_schema(title, desc, date_str, base_url, slug):
+    return {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": title,
+        "description": desc,
+        "datePublished": date_str or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "author": {"@type": "Organization", "name": "Smart Kitchen Gear"},
+        "publisher": {"@type": "Organization", "name": "Smart Kitchen Gear"},
+        "mainEntityOfPage": f"{base_url}/articles/{slug}.html"
+    }
+
+
+def inject_inline_cta(body_html, affiliate_url):
+    cta = (
+        f'<div class="cta-inline">'
+        f'<a href="{html_lib.escape(affiliate_url)}" target="_blank" rel="nofollow sponsored">'
+        f'Check Top Picks on Amazon →</a></div>'
+    )
+    parts = body_html.split("</p>", 1)
+    if len(parts) == 2:
+        return parts[0] + "</p>\n" + cta + "\n" + parts[1]
+    return cta + "\n" + body_html
+
+
+def related_articles_html(current_slug, all_articles, limit=3):
+    others = [a for a in all_articles if a.get("slug") and a.get("slug") != current_slug]
+    others = sorted(others, key=lambda x: x.get("date", ""), reverse=True)[:limit]
+    if not others:
+        return ""
+    lis = "".join(
+        f'<li><a href="{html_lib.escape(a["slug"])}.html">{html_lib.escape(a["title"])}</a></li>'
+        for a in others
+    )
+    return f'<div class="related"><h3>Related Kitchen Guides</h3><ul>{lis}</ul></div>'
+
+
+def article_page_html(title, description, body_html, affiliate_link, base_url, slug, date_str="", all_articles=None):
     canonical = f"{base_url}/articles/{slug}.html"
+    body_with_cta = inject_inline_cta(body_html, affiliate_link)
+    related = related_articles_html(slug, all_articles or [])
+    article_ld = article_schema(title, description, date_str, base_url, slug)
+    faq_ld = extract_faq_schema(body_html)
+    ld_scripts = [f'<script type="application/ld+json">{json.dumps(article_ld, ensure_ascii=False)}</script>']
+    if faq_ld:
+        ld_scripts.append(f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>')
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -463,6 +572,8 @@ def article_page_html(title, description, body_html, affiliate_link, base_url, s
 <title>{html_lib.escape(title)}</title>
 <meta name="description" content="{html_lib.escape(description[:160])}">
 <link rel="canonical" href="{canonical}">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="{base_url}/sitemap.xml">
+{''.join(ld_scripts)}
 <style>
 body{{font-family:-apple-system,Arial,sans-serif;margin:0;background:#f8fafc;color:#0f172a;line-height:1.7}}
 header{{background:#0f172a;color:#fff;padding:16px 20px}}
@@ -479,9 +590,16 @@ th,td{{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}
 th{{background:#f1f5f9;font-weight:bold}}
 code{{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:0.9em}}
 hr{{border:none;border-top:1px solid #cbd5e1;margin:2rem 0}}
+.cta-inline{{margin:1.5rem 0;padding:14px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px}}
+.cta-inline a{{color:#1d4ed8;font-weight:bold;text-decoration:none;font-size:1rem}}
 .cta-box{{margin-top:2rem;padding:20px;background:#f0fdf4;border-radius:10px;text-align:center}}
 .cta{{display:inline-block;padding:14px 28px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:1.05rem}}
 .disclosure{{color:#64748b;font-size:0.85rem;margin-top:16px}}
+.related{{margin-top:2.5rem;padding-top:1rem;border-top:1px solid #cbd5e1}}
+.related h3{{margin-bottom:0.5rem}}
+.related ul{{list-style:none;padding:0}}
+.related li{{padding:8px 0;border-bottom:1px solid #e2e8f0}}
+.related a{{color:#1d4ed8;text-decoration:none;font-weight:bold}}
 footer{{max-width:760px;margin:auto;padding:20px;text-align:center;color:#94a3b8;font-size:0.85rem}}
 </style>
 </head>
@@ -489,7 +607,8 @@ footer{{max-width:760px;margin:auto;padding:20px;text-align:center;color:#94a3b8
 <header><a href="../index.html">Back to Kitchen Guides</a></header>
 <main>
 <h1>{html_lib.escape(title)}</h1>
-{body_html}
+{body_with_cta}
+{related}
 <div class="cta-box">
 <a class="cta" href="{html_lib.escape(affiliate_link)}" target="_blank" rel="nofollow sponsored">See Best Kitchen Offer</a>
 <p class="disclosure">Affiliate disclosure: we may earn a commission if you buy through this link. AI-assisted content.</p>
@@ -508,6 +627,12 @@ def index_page_html(site_title, articles, base_url):
             f'<p>{html_lib.escape(a.get("description", "")[:180])}</p></li>'
         )
     list_html = "\n".join(items) if items else "<li>No articles yet.</li>"
+    website_ld = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": site_title,
+        "url": f"{base_url}/"
+    }
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -515,6 +640,8 @@ def index_page_html(site_title, articles, base_url):
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{html_lib.escape(site_title)}</title>
 <meta name="description" content="Honest buying guides and reviews for smart kitchen gadgets: air fryers, blenders, coffee makers, and more.">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="{base_url}/sitemap.xml">
+<script type="application/ld+json">{json.dumps(website_ld, ensure_ascii=False)}</script>
 <style>
 body{{font-family:-apple-system,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}}
 main{{max-width:800px;margin:auto;padding:40px 20px}}
@@ -549,28 +676,47 @@ def sitemap_xml(base_url, articles):
     )
 
 
-def save_article(slug, title, description, body_html, affiliate_link, base_url):
+def save_article(slug, title, description, body_html, affiliate_link, base_url, date_str, all_articles):
     os.makedirs(ARTICLES_DIR, exist_ok=True)
-    page = article_page_html(title, description, body_html, affiliate_link, base_url, slug)
+    page = article_page_html(title, description, body_html, affiliate_link, base_url, slug, date_str, all_articles)
     with open(os.path.join(ARTICLES_DIR, f"{slug}.html"), "w", encoding="utf-8") as f:
         f.write(page)
 
 
-def sync_affiliate_links(affiliate_link):
-    if not os.path.exists(ARTICLES_DIR):
-        return 0
+def upgrade_existing_articles(articles_reg, base_url, affiliate_base, affiliate_tag):
     updated = 0
-    pattern = re.compile(r'(<a class="cta" href=")[^"]+(" target="_blank" rel="nofollow sponsored")')
-    for fname in os.listdir(ARTICLES_DIR):
-        if fname.endswith(".html"):
-            path = os.path.join(ARTICLES_DIR, fname)
-            with open(path, "r", encoding="utf-8") as f:
-                content = f.read()
-            new_content = pattern.sub(rf'\1{html_lib.escape(affiliate_link)}\2', content)
-            if new_content != content:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(new_content)
-                updated += 1
+    all_articles = articles_reg.get("articles", [])
+    for a in all_articles:
+        slug = a.get("slug")
+        if not slug:
+            continue
+        path = os.path.join(ARTICLES_DIR, f"{slug}.html")
+        if not os.path.exists(path):
+            continue
+        with open(path, "r", encoding="utf-8") as f:
+            old_html = f.read()
+        m = re.search(r"<h1[^>]*>.*?</h1>(.*?)<div class=\"cta-box\"", old_html, flags=re.DOTALL | re.IGNORECASE)
+        if not m:
+            continue
+        body_html = m.group(1)
+        body_html = re.sub(r'<div class="cta-inline">.*?</div>\s*', "", body_html, flags=re.DOTALL)
+        body_html = re.sub(r'<div class="related">.*?</div>\s*', "", body_html, flags=re.DOTALL)
+        query = extract_search_query(a.get("sub_niche", ""), a.get("title", ""))
+        aff_url = make_affiliate_url(affiliate_base, affiliate_tag, query)
+        new_html = article_page_html(
+            a.get("title", slug),
+            a.get("description", ""),
+            body_html,
+            aff_url,
+            base_url,
+            slug,
+            a.get("date", ""),
+            all_articles,
+        )
+        if new_html != old_html:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(new_html)
+            updated += 1
     return updated
 
 
@@ -626,7 +772,7 @@ def parse_title_description(draft, fallback_title):
     return title, desc, "\n".join(body_lines)
 
 
-def run_project(project, state, articles_reg, base_url, affiliate_link):
+def run_project(project, state, articles_reg, base_url, affiliate_base, affiliate_tag):
     producer_id = project["agents"]["producer"]
     qa_id = project["agents"]["qa"]
     comp_id = project["agents"]["compliance"]
@@ -701,18 +847,26 @@ def run_project(project, state, articles_reg, base_url, affiliate_link):
         if any(a.get("slug") == slug for a in articles_reg.get("articles", [])):
             slug = f"{slug}-{int(time.time())}"
         body_html = md_to_html(body_md)
-        save_article(slug, title, desc, body_html, affiliate_link, base_url)
-        articles_reg.setdefault("articles", []).append({
+        date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        query = extract_search_query(sub_niche, title)
+        aff_url = make_affiliate_url(affiliate_base, affiliate_tag, query)
+
+        new_entry = {
             "slug": slug,
             "title": title,
             "description": desc,
             "project": project["id"],
             "sub_niche": sub_niche,
-            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        })
+            "query": query,
+            "date": date_str,
+        }
+        articles_reg.setdefault("articles", []).append(new_entry)
         save_json(ARTICLES_REG, articles_reg)
+        save_article(slug, title, desc, body_html, aff_url, base_url, date_str, articles_reg.get("articles", []))
+
         result["slug"] = slug
         result["published_url"] = f"{base_url}/articles/{slug}.html"
+        result["query"] = query
         state.setdefault("seen_signatures", []).append(build_signature(draft))
 
     state["agent_scores"][str(producer_id)] = 95 if approved else 70
@@ -724,22 +878,27 @@ def run_project(project, state, articles_reg, base_url, affiliate_link):
 
 def run_cycle():
     state = load_json(STATE_PATH, default_state())
-    if state.get("system_version") != SYSTEM_VERSION:
-        print("New version detected: cleaning old articles and rebuilding site...")
-        if os.path.exists(ARTICLES_DIR):
-            shutil.rmtree(ARTICLES_DIR, ignore_errors=True)
-        save_json(ARTICLES_REG, default_articles())
-        state = default_state()
-        save_json(STATE_PATH, state)
-
+    if not isinstance(state.get("next_project_index"), int):
+        state["next_project_index"] = 0
+    if not isinstance(state.get("history"), list):
+        state["history"] = []
+    if not isinstance(state.get("seen_signatures"), list):
+        state["seen_signatures"] = []
+    if not isinstance(state.get("used_sub_niches"), list):
+        state["used_sub_niches"] = []
+    if not isinstance(state.get("agent_scores"), dict):
+        state["agent_scores"] = {str(i): 100 for i in range(1, 11)}
+    state["system_version"] = SYSTEM_VERSION
     for i in range(1, 11):
-        state.setdefault("agent_scores", {}).setdefault(str(i), 100)
+        state["agent_scores"].setdefault(str(i), 100)
 
     articles_reg = load_json(ARTICLES_REG, default_articles())
     base_url = site_base_url()
-    affiliate_link = os.environ.get("AFFILIATE_LINK", "").strip() or "https://www.amazon.com/s?k=kitchen+gadgets"
+    raw_affiliate = os.environ.get("AFFILIATE_LINK", "").strip() or "https://www.amazon.ae/s?k=kitchen+gadgets&tag=smartkitch034-20"
+    affiliate_base, affiliate_tag = parse_affiliate_link(raw_affiliate)
 
-    updated_links = sync_affiliate_links(affiliate_link)
+    upgraded = upgrade_existing_articles(articles_reg, base_url, affiliate_base, affiliate_tag)
+    print(f"Upgraded existing articles: {upgraded}")
 
     new_sales, rev = check_revenue_in_gmail()
     if new_sales:
@@ -753,7 +912,7 @@ def run_cycle():
 
     idx = int(state.get("next_project_index", 0)) % len(PROJECTS)
     project = PROJECTS[idx]
-    result = run_project(project, state, articles_reg, base_url, affiliate_link)
+    result = run_project(project, state, articles_reg, base_url, affiliate_base, affiliate_tag)
 
     rebuild_site(articles_reg, base_url)
 
@@ -767,11 +926,11 @@ def run_cycle():
 
     total_articles = len(articles_reg.get("articles", []))
     lines = [
-        "📊 تقرير Agent 10 - Smart Kitchen Gear (نيش أدوات المطبخ)",
+        "📊 تقرير Agent 10 - Smart Kitchen Gear (v5 SEO + روابط مخصصة)",
         f"🕒 {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         f"💰 مبيعات/عمولات جديدة: {len(new_sales)} | المجموع: {len(rev.get('sales', []))}",
-        f"🔗 روابط أفلييت محدثة فـ المقالات القديمة: {updated_links}",
+        f"♻️ مقالات قديمة ترقت أوتوماتيكياً (Schema + Related + CTA): {upgraded}",
         "",
         f"📝 المشروع المنفذ: {project['domain']}",
         f"🍳 النيش الفرعي: {result['sub_niche']}",
@@ -781,6 +940,7 @@ def run_cycle():
         lines.append(f"  - Agent {v['agent_id']}: {v['score']}/100 {'✅' if v['pass'] else '❌'} | {v['reason']}")
     if result["published_url"]:
         lines.append(f"\n🌐 المقالة الجديدة: {result['published_url']}")
+        lines.append(f"🔎 كلمة البحث ديال الرابط: {result.get('query', 'kitchen gadgets')}")
     else:
         lines.append("\n⚠️ لم يُنشر مقال هاد الدورة (لم يعتمد 3/3).")
     lines += [
@@ -788,19 +948,19 @@ def run_cycle():
         f"🏠 الصفحة الرئيسية: {base_url}/",
         f"🔁 المشروع القادم: {PROJECTS[state['next_project_index']]['domain']}",
         "",
-        f"⚠️ رابط الأفلييت: {'مضبوط ✅' if 'smartkitch034-20' in affiliate_link else 'تحقق من الرابط'}",
+        f"⚠️ كود الأفلييت: {affiliate_tag}",
     ]
 
     try:
         send_email(
-            f"📊 Agent 10 - {project['id']} ({'3/3' if result['approved'] else '❌'}) - Kitchen",
+            f"📊 Agent 10 - {project['id']} ({'3/3' if result['approved'] else '❌'}) - v5",
             "\n".join(lines)
         )
         print("Report sent.")
     except Exception as e:
         print("Report mail error:", e)
 
-    print("CYCLE COMPLETED:", result["status"])
+    print("CYCLE COMPLETED v5:", result["status"])
 
 
 if __name__ == "__main__":
