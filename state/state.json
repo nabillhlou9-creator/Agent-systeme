@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v4",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -481,6 +481,38 @@
       "status": "APPROVED_3_OF_3",
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-electric-kettles-toasters-for-coffee-lovers.html",
       "slug": "top-10-electric-kettles-toasters-for-coffee-lovers"
+    },
+    {
+      "timestamp_utc": "2026-12-23 04:50 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 92,
+          "pass": true,
+          "reason": "well-structured, comprehensive guide with clear criteria and recommendations."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 100,
+          "pass": true,
+          "reason": "All claims are factual, no medical or health promises, no fabricated statistics, no copyright violations, and AI disclosure is present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-stand-mixer-buying-guide.html",
+      "slug": "the-ultimate-stand-mixer-buying-guide"
     }
   ],
   "seen_signatures": [
@@ -495,19 +527,21 @@
     "5f63fc2fecd8be12",
     "b1178167d9b2e7d5",
     "b9d16174f0474167",
-    "6a698b05a1e2478a"
+    "6a698b05a1e2478a",
+    "e2ff5a13b870740b"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
     "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)"
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+    "Food Processors and Stand Mixers (baking, chopping, dough)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 88,
-    "3": 95,
+    "2": 92,
+    "3": 100,
     "4": 95,
     "5": 90,
     "6": 95,

@@ -95,6 +95,14 @@
       "project": "p3_kitchen_lists",
       "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
       "date": "2026-12-23"
+    },
+    {
+      "slug": "the-ultimate-stand-mixer-buying-guide",
+      "title": "The Ultimate Stand Mixer Buying Guide",
+      "description": "Discover how to choose the perfect stand mixer for baking, chopping, and dough. Compare power, attachments, size, and price to find your ideal kitchen...",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "date": "2026-12-23"
     }
   ]
 }
