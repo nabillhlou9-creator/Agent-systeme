@@ -127,6 +127,15 @@
       "project": "p1_kitchen_guides",
       "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
       "date": "2026-12-23"
+    },
+    {
+      "slug": "top-10-familyfriendly-air-fryers-for-crispy-results",
+      "title": "Top 10 Family‑Friendly Air Fryers for Crispy Results",
+      "description": "Discover the best air fryers for families—compact, easy to clean, and delivering perfect crunch every time.",
+      "project": "p3_kitchen_lists",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "query": "air fryer",
+      "date": "2026-12-23"
     }
   ]
 }
