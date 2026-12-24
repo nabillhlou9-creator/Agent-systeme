@@ -172,6 +172,15 @@
       "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
       "query": "electric kettle",
       "date": "2026-12-24"
+    },
+    {
+      "slug": "food-processor-vs-stand-mixer-which-kitchen-tool-wins",
+      "title": "Food Processor vs Stand Mixer: Which Kitchen Tool Wins?",
+      "description": "Discover the key differences between food processors and stand mixers to choose the right appliance for your kitchen needs.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "query": "food processor",
+      "date": "2026-12-24"
     }
   ]
 }
