@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -773,6 +773,39 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-10-meal-prep-containers-kitchen-organizers-for-busy-fami.html",
       "slug": "top-10-meal-prep-containers-kitchen-organizers-for-busy-fami",
       "query": "meal prep containers"
+    },
+    {
+      "timestamp_utc": "2026-12-24 12:52 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured guide with detailed feature analysis, price tiers, buyer personas and a solid recommendation, making it highly useful for kettle shoppers."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "No false claims, no medical/health promises, no fabricated stats, AI disclosure present"
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-electric-kettle-buying-guide-for-fast-boiling-t.html",
+      "slug": "the-ultimate-electric-kettle-buying-guide-for-fast-boiling-t",
+      "query": "electric kettle"
     }
   ],
   "seen_signatures": [
@@ -795,13 +828,15 @@
     "661dce3052afb3a0",
     "e735a5190d799cfe",
     "94be148ac1e3ed03",
-    "172ca8e21ffd730c"
+    "172ca8e21ffd730c",
+    "65a23aa564ba80a8"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
     "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
-    "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)"
+    "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)"
   ],
   "agent_scores": {
     "1": 95,
