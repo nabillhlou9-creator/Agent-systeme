@@ -145,6 +145,15 @@
       "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
       "query": "blender",
       "date": "2026-12-24"
+    },
+    {
+      "slug": "super-vs-semi-automatic-espresso-machines-compared",
+      "title": "Super vs Semi-Automatic Espresso Machines Compared",
+      "description": "Compare super-automatic and semi-automatic espresso machines to help beginners choose the right coffee maker for home use.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "query": "espresso machine",
+      "date": "2026-12-24"
     }
   ]
 }
