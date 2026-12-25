@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1035,6 +1035,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/highperformance-blender-vs-budget-blender-which-is-right-for.html",
       "slug": "highperformance-blender-vs-budget-blender-which-is-right-for",
       "query": "blender"
+    },
+    {
+      "timestamp_utc": "2026-12-25 20:36 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 78,
+          "pass": false,
+          "reason": "Clear, well‑structured and buyer‑focused, but the list is incomplete (item 10 is cut off) and includes a few loosely related items, reducing overall completeness and publish‑readiness."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 70,
+          "pass": false,
+          "reason": "Missing AI disclosure"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1067,7 +1099,8 @@
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1077,7 +1110,7 @@
     "5": 90,
     "6": 100,
     "7": 70,
-    "8": 55,
+    "8": 78,
     "9": 70,
     "10": 100
   }
