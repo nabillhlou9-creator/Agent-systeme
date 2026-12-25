@@ -199,6 +199,15 @@
       "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
       "query": "juicer",
       "date": "2026-12-25"
+    },
+    {
+      "slug": "the-ultimate-family-air-fryer-buying-guide",
+      "title": "The Ultimate Family Air Fryer Buying Guide",
+      "description": "Discover the best family‑sized air fryer that delivers crispy results, easy cleaning, and great value. Compare sizes, features, and prices to find your...",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "query": "air fryer",
+      "date": "2026-12-25"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -969,6 +969,39 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-25 12:47 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 83,
+          "pass": true,
+          "reason": "Good structure, clear guidance, but missing specific brand examples and deeper comparison details."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 90,
+          "pass": true,
+          "reason": "No false claims, no medical promises, no fabricated stats, no copyright issues, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-family-air-fryer-buying-guide.html",
+      "slug": "the-ultimate-family-air-fryer-buying-guide",
+      "query": "air fryer"
     }
   ],
   "seen_signatures": [
@@ -995,24 +1028,16 @@
     "65a23aa564ba80a8",
     "2c13a26f0ba23084",
     "2ed08dfd162e3d32",
-    "cd4662bf31a16dd3"
+    "cd4662bf31a16dd3",
+    "22e51dee9c317f58"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
-    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
-    "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
-    "Food Processors and Stand Mixers (baking, chopping, dough)",
-    "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
-    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
-    "Juicers and Soda Makers (fresh juice, sparkling water at home)",
-    "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 92,
-    "3": 95,
+    "2": 83,
+    "3": 90,
     "4": 95,
     "5": 90,
     "6": 95,
