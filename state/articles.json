@@ -208,6 +208,15 @@
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "query": "air fryer",
       "date": "2026-12-25"
+    },
+    {
+      "slug": "highperformance-blender-vs-budget-blender-which-is-right-for",
+      "title": "High‑Performance Blender vs Budget Blender: Which Is Right for You?",
+      "description": "Compare premium and budget blenders on power, noise, and versatility to find the best fit for smoothies, ice crushing, and daily use.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "query": "blender",
+      "date": "2026-12-25"
     }
   ]
 }
