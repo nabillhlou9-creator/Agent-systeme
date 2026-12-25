@@ -190,6 +190,15 @@
       "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
       "query": "knife set",
       "date": "2026-12-25"
+    },
+    {
+      "slug": "coldpress-vs-centrifugal-juicers-which-one-suits-your-kitche",
+      "title": "Cold‑Press vs Centrifugal Juicers: Which One Suits Your Kitchen?",
+      "description": "Compare cold‑press and centrifugal juicers on price, juice quality, speed, noise, and more to decide which fits your lifestyle and budget.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "query": "juicer",
+      "date": "2026-12-25"
     }
   ]
 }
