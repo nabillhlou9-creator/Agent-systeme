@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1132,6 +1132,38 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-26 08:41 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 45,
+          "pass": false,
+          "reason": "Article is incomplete (stops mid‑section), missing several list items and a conclusion, reducing usefulness and readability despite relevant topic."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 70,
+          "pass": false,
+          "reason": "Missing AI disclosure; otherwise no false claims or medical promises."
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1168,7 +1200,8 @@
     "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)"
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+    "Food Processors and Stand Mixers (baking, chopping, dough)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1178,7 +1211,7 @@
     "5": 78,
     "6": 100,
     "7": 70,
-    "8": 78,
+    "8": 45,
     "9": 70,
     "10": 100
   }
