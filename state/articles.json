@@ -235,6 +235,15 @@
       "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
       "query": "kitchen scale",
       "date": "2026-12-26"
+    },
+    {
+      "slug": "stainless-steel-vs-wooden-handle-knife-sets-which-one-cuts-i",
+      "title": "Stainless Steel vs Wooden Handle Knife Sets: Which One Cuts It Best?",
+      "description": "Compare stainless steel and wooden handle knife sets for durability, weight, maintenance, and kitchen style to find the perfect fit for your culinary needs.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+      "query": "knife set",
+      "date": "2026-12-26"
     }
   ]
 }
