@@ -226,6 +226,15 @@
       "sub_niche": "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
       "query": "meal prep containers",
       "date": "2026-12-26"
+    },
+    {
+      "slug": "the-ultimate-guide-to-choosing-a-digital-kitchen-scale",
+      "title": "The Ultimate Guide to Choosing a Digital Kitchen Scale",
+      "description": "Discover how to pick the perfect digital kitchen scale for baking, measuring, and cooking accuracy. Compare features, price ranges, and top picks.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "query": "kitchen scale",
+      "date": "2026-12-26"
     }
   ]
 }
