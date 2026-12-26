@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1230,6 +1230,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/stainless-steel-vs-wooden-handle-knife-sets-which-one-cuts-i.html",
       "slug": "stainless-steel-vs-wooden-handle-knife-sets-which-one-cuts-i",
       "query": "knife set"
+    },
+    {
+      "timestamp_utc": "2026-12-26 20:30 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured list with detailed features, target users and price ranges; strong buyer intent and readability, minor table truncation but overall publish‑ready."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 30,
+          "pass": false,
+          "reason": "Contains health/medical claims and lacks AI disclosure"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1271,7 +1303,8 @@
     "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
     "Food Processors and Stand Mixers (baking, chopping, dough)",
     "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
-    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)"
+    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1281,8 +1314,8 @@
     "5": 90,
     "6": 95,
     "7": 70,
-    "8": 45,
-    "9": 70,
+    "8": 88,
+    "9": 30,
     "10": 100
   }
 }
