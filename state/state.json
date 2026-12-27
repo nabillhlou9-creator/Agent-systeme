@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1328,6 +1328,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/compact-vs-fullsize-air-fryers-which-is-best.html",
       "slug": "compact-vs-fullsize-air-fryers-which-is-best",
       "query": "air fryer"
+    },
+    {
+      "timestamp_utc": "2026-12-27 08:42 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 92,
+          "pass": true,
+          "reason": "Comprehensive, clear, buyer‑focused"
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 30,
+          "pass": false,
+          "reason": "The article lacks an AI disclosure, includes unverified claims and fabricated statistics (e.g., noise levels, Ice‑Crush ratings, and source citations) without verifiable references, and may contain false or exaggerated performance statements."
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1364,7 +1396,8 @@
     "4f1a32e9007e6d39"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)",
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1374,7 +1407,7 @@
     "5": 88,
     "6": 95,
     "7": 70,
-    "8": 88,
+    "8": 92,
     "9": 30,
     "10": 100
   }
