@@ -271,6 +271,15 @@
       "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
       "query": "espresso machine",
       "date": "2026-12-27"
+    },
+    {
+      "slug": "top-10-best-electric-kettles-and-toasters-for-small-kitchens",
+      "title": "Top 10 Best Electric Kettles and Toasters for Small Kitchens",
+      "description": "Discover the best electric kettles and toasters for tiny kitchens. Fast boiling, precise temperature control, retro styles—perfect for compact spaces.",
+      "project": "p3_kitchen_lists",
+      "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+      "query": "electric kettle",
+      "date": "2026-12-27"
     }
   ]
 }
