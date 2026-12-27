@@ -253,6 +253,15 @@
       "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
       "query": "slow cooker",
       "date": "2026-12-27"
+    },
+    {
+      "slug": "compact-vs-fullsize-air-fryers-which-is-best",
+      "title": "Compact vs. Full‑Size Air Fryers: Which Is Best?",
+      "description": "Discover the differences between compact and full‑size air fryers to choose the best fit for your family, space, and cooking style.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "query": "air fryer",
+      "date": "2026-12-27"
     }
   ]
 }
