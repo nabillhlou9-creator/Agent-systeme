@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1262,6 +1262,39 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-27 00:51 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Well‑structured, clear, buyer‑focused guide covering all key criteria with useful details and FAQs."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 100,
+          "pass": true,
+          "reason": "No false claims, no medical/health promises, no fabricated stats, no copyright violations, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/instant-pot-duo-7-in-1-the-ultimate-weeknight-slow-cooker.html",
+      "slug": "instant-pot-duo-7-in-1-the-ultimate-weeknight-slow-cooker",
+      "query": "slow cooker"
     }
   ],
   "seen_signatures": [
@@ -1293,7 +1326,8 @@
     "d2dc02e120388937",
     "1028c26aa2cd02ea",
     "b522118a96b34a58",
-    "ae58db50febca250"
+    "ae58db50febca250",
+    "3186fcf9d1be4384"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -1304,12 +1338,13 @@
     "Food Processors and Stand Mixers (baking, chopping, dough)",
     "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
     "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
-    "Juicers and Soda Makers (fresh juice, sparkling water at home)"
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+    "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 88,
-    "3": 95,
+    "2": 90,
+    "3": 100,
     "4": 95,
     "5": 90,
     "6": 95,

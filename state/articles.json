@@ -244,6 +244,15 @@
       "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
       "query": "knife set",
       "date": "2026-12-26"
+    },
+    {
+      "slug": "instant-pot-duo-7-in-1-the-ultimate-weeknight-slow-cooker",
+      "title": "Instant Pot Duo 7-in-1: The Ultimate Weeknight Slow Cooker",
+      "description": "Discover how the Instant Pot Duo 7-in-1 can simplify your weeknight dinners with one‑pot meals, smart features, and easy cleanup.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "query": "slow cooker",
+      "date": "2026-12-27"
     }
   ]
 }
