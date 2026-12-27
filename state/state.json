@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1360,6 +1360,39 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-27 12:45 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 80,
+          "pass": true,
+          "reason": "Good beginner guide with clear structure and useful tips, but could benefit from more product variety and deeper insights for full publish readiness"
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 90,
+          "pass": true,
+          "reason": "No false claims, no medical claims, no fabricated stats, no copyright violations, AI disclosure present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/beginners-guide-to-the-best-espresso-machines.html",
+      "slug": "beginners-guide-to-the-best-espresso-machines",
+      "query": "espresso machine"
     }
   ],
   "seen_signatures": [
@@ -1393,16 +1426,18 @@
     "b522118a96b34a58",
     "ae58db50febca250",
     "3186fcf9d1be4384",
-    "4f1a32e9007e6d39"
+    "4f1a32e9007e6d39",
+    "c1bb0ffb679ea5e8"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)"
   ],
   "agent_scores": {
     "1": 95,
-    "2": 90,
-    "3": 100,
+    "2": 80,
+    "3": 90,
     "4": 95,
     "5": 88,
     "6": 95,

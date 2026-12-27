@@ -262,6 +262,15 @@
       "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
       "query": "air fryer",
       "date": "2026-12-27"
+    },
+    {
+      "slug": "beginners-guide-to-the-best-espresso-machines",
+      "title": "Beginner's Guide to the Best Espresso Machines",
+      "description": "Discover the top espresso machines for beginners, covering size, power, cleaning, and price to help you brew café-quality coffee at home.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "query": "espresso machine",
+      "date": "2026-12-27"
     }
   ]
 }
