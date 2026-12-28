@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1623,6 +1623,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/slow-cooker-vs-multi-cooker-which-kitchen-powerhouse-wins.html",
       "slug": "slow-cooker-vs-multi-cooker-which-kitchen-powerhouse-wins",
       "query": "slow cooker"
+    },
+    {
+      "timestamp_utc": "2026-12-28 20:38 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Well‑structured, clear, focused on kitchen gadget (air fryers), strong buyer intent with detailed specs and buying guide, highly readable and useful for families"
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 70,
+          "pass": false,
+          "reason": "AI disclosure missing"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1666,16 +1698,7 @@
     "c3c5113f997e3054"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
-    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
-    "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
-    "Food Processors and Stand Mixers (baking, chopping, dough)",
-    "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
-    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
-    "Juicers and Soda Makers (fresh juice, sparkling water at home)",
-    "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1684,9 +1707,9 @@
     "4": 95,
     "5": 90,
     "6": 95,
-    "7": 95,
+    "7": 70,
     "8": 88,
-    "9": 96,
+    "9": 70,
     "10": 100
   }
 }
