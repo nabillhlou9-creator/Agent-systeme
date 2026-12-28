@@ -289,6 +289,15 @@
       "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
       "query": "food processor",
       "date": "2026-12-28"
+    },
+    {
+      "slug": "kitchen-gadget-comparisons-x-vs-y",
+      "title": "Kitchen Gadget Comparisons (X vs Y)",
+      "description": "Instant‑Read vs Probe Thermometer: Which is Best for Meat? Compare instant‑read and probe meat thermometers for accuracy, convenience, and price. Find out",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "query": "kitchen scale",
+      "date": "2026-12-28"
     }
   ]
 }
