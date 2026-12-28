@@ -316,6 +316,15 @@
       "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
       "query": "juicer",
       "date": "2026-12-28"
+    },
+    {
+      "slug": "slow-cooker-vs-multi-cooker-which-kitchen-powerhouse-wins",
+      "title": "Slow Cooker vs Multi-Cooker: Which Kitchen Powerhouse Wins?",
+      "description": "Compare a traditional slow cooker and a versatile multi-cooker to decide which appliance best fits your weeknight dinner routine.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "query": "slow cooker",
+      "date": "2026-12-28"
     }
   ]
 }
