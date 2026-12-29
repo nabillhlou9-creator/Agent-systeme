@@ -325,6 +325,15 @@
       "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
       "query": "slow cooker",
       "date": "2026-12-28"
+    },
+    {
+      "slug": "the-ultimate-guide-to-choosing-the-best-blender-for-your-kit",
+      "title": "The Ultimate Guide to Choosing the Best Blender for Your Kitchen",
+      "description": "Find the perfect blender for smoothies, ice crushing, and quiet operation, with budget and premium options.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "query": "blender",
+      "date": "2026-12-29"
     }
   ]
 }

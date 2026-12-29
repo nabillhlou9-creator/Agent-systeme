@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 0,
+  "next_project_index": 1,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1655,6 +1655,39 @@
       "status": "REJECTED",
       "published_url": null,
       "slug": null
+    },
+    {
+      "timestamp_utc": "2026-12-29 01:40 UTC",
+      "project_id": "p1_kitchen_guides",
+      "domain": "Kitchen Gadgets Buying Guides",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "agents": [
+        1,
+        2,
+        3
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 2,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured guide with strong buyer intent, comprehensive features, FAQs and maintenance tips; ready for publication."
+        },
+        {
+          "agent_id": 3,
+          "role": "compliance",
+          "score": 90,
+          "pass": true,
+          "reason": "Content is factual, no false or medical claims, AI disclosure present, no copyright issues."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-guide-to-choosing-the-best-blender-for-your-kit.html",
+      "slug": "the-ultimate-guide-to-choosing-the-best-blender-for-your-kit",
+      "query": "blender"
     }
   ],
   "seen_signatures": [
@@ -1695,15 +1728,17 @@
     "e3d309066fe73e52",
     "62204d22d4fc4a14",
     "65c792b809c24943",
-    "c3c5113f997e3054"
+    "c3c5113f997e3054",
+    "115d9e5d5c390e82"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)",
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
   ],
   "agent_scores": {
     "1": 95,
     "2": 88,
-    "3": 95,
+    "3": 90,
     "4": 95,
     "5": 90,
     "6": 95,
