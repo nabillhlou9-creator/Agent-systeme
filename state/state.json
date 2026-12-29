@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 1,
+  "next_project_index": 2,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1787,6 +1787,39 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/ultimate-electric-kettle-buying-guide-fast-boiling-precise-t.html",
       "slug": "ultimate-electric-kettle-buying-guide-fast-boiling-precise-t",
       "query": "electric kettle"
+    },
+    {
+      "timestamp_utc": "2026-12-29 16:46 UTC",
+      "project_id": "p2_kitchen_comparisons",
+      "domain": "Kitchen Gadget Comparisons (X vs Y)",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "agents": [
+        4,
+        5,
+        6
+      ],
+      "attempts": 1,
+      "votes": [
+        {
+          "agent_id": 5,
+          "role": "qa",
+          "score": 90,
+          "pass": true,
+          "reason": "Well‑structured, clear comparison with buyer‑centric guidance; minor room for deeper brand examples but still publish‑ready."
+        },
+        {
+          "agent_id": 6,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "Content complies with guidelines."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/food-processor-vs-stand-mixer-which-kitchen-hero-wins.html",
+      "slug": "food-processor-vs-stand-mixer-which-kitchen-hero-wins",
+      "query": "food processor"
     }
   ],
   "seen_signatures": [
@@ -1831,21 +1864,23 @@
     "115d9e5d5c390e82",
     "fd59d4891ae83508",
     "3c32f8f6ef10f508",
-    "52767754a3664909"
+    "52767754a3664909",
+    "2a6c2afaece80e85"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
     "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)"
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+    "Food Processors and Stand Mixers (baking, chopping, dough)"
   ],
   "agent_scores": {
     "1": 95,
     "2": 88,
     "3": 95,
     "4": 95,
-    "5": 92,
+    "5": 90,
     "6": 95,
     "7": 95,
     "8": 90,
