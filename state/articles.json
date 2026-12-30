@@ -379,6 +379,15 @@
       "sub_niche": "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
       "query": "knife set",
       "date": "2026-12-30"
+    },
+    {
+      "slug": "juicer-vs-soda-maker-which-home-gadget-wins",
+      "title": "Juicer vs Soda Maker: Which Home Gadget Wins?",
+      "description": "Compare juicers and soda makers to decide which appliance best fits your kitchen routine and taste preferences.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "query": "juicer",
+      "date": "2026-12-30"
     }
   ]
 }

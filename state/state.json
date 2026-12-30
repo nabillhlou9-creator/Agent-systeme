@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 1,
+  "next_project_index": 2,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1885,6 +1885,39 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/the-ultimate-guide-to-choosing-a-premium-stainless-steel-kni.html",
       "slug": "the-ultimate-guide-to-choosing-a-premium-stainless-steel-kni",
       "query": "knife set"
+    },
+    {
+      "timestamp_utc": "2026-12-30 04:53 UTC",
+      "project_id": "p2_kitchen_comparisons",
+      "domain": "Kitchen Gadget Comparisons (X vs Y)",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "agents": [
+        4,
+        5,
+        6
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 5,
+          "role": "qa",
+          "score": 80,
+          "pass": true,
+          "reason": "Well‑structured comparison with clear pros/cons and buyer‑intent sections, but could benefit from deeper detail and specific model examples to reach publish‑ready level."
+        },
+        {
+          "agent_id": 6,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "Article contains no false claims, medical/health promises, fabricated statistics, or copyright violations; AI disclosure is present."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/juicer-vs-soda-maker-which-home-gadget-wins.html",
+      "slug": "juicer-vs-soda-maker-which-home-gadget-wins",
+      "query": "juicer"
     }
   ],
   "seen_signatures": [
@@ -1931,7 +1964,8 @@
     "3c32f8f6ef10f508",
     "52767754a3664909",
     "2a6c2afaece80e85",
-    "a089033c934e639e"
+    "a089033c934e639e",
+    "7d95e353f982e10a"
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
@@ -1941,14 +1975,15 @@
     "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
     "Food Processors and Stand Mixers (baking, chopping, dough)",
     "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
-    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)"
+    "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)"
   ],
   "agent_scores": {
     "1": 95,
     "2": 82,
     "3": 95,
     "4": 95,
-    "5": 90,
+    "5": 80,
     "6": 95,
     "7": 70,
     "8": 25,
