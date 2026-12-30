@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -1918,6 +1918,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/juicer-vs-soda-maker-which-home-gadget-wins.html",
       "slug": "juicer-vs-soda-maker-which-home-gadget-wins",
       "query": "juicer"
+    },
+    {
+      "timestamp_utc": "2026-12-30 08:53 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured list with buyer‑focused details; only minor gaps like missing price for one item."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 70,
+          "pass": false,
+          "reason": "Missing AI disclosure"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -1976,7 +2008,8 @@
     "Food Processors and Stand Mixers (baking, chopping, dough)",
     "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
     "Knife Sets and Cutting Boards (stainless steel, wood, sharpening)",
-    "Juicers and Soda Makers (fresh juice, sparkling water at home)"
+    "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+    "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)"
   ],
   "agent_scores": {
     "1": 95,
@@ -1986,8 +2019,8 @@
     "5": 80,
     "6": 95,
     "7": 70,
-    "8": 25,
-    "9": 90,
+    "8": 88,
+    "9": 70,
     "10": 100
   }
 }
