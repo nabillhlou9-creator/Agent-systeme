@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -2016,6 +2016,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/smoothie-blender-vs-ice-crushing-blender.html",
       "slug": "smoothie-blender-vs-ice-crushing-blender",
       "query": "blender"
+    },
+    {
+      "timestamp_utc": "2026-12-30 20:41 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 72,
+          "pass": false,
+          "reason": "Good structure and buyer intent but incomplete list (only 9 items, missing price for item 9) reduces usefulness and completeness."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 80,
+          "pass": false,
+          "reason": "Missing AI disclosure"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -2069,7 +2101,8 @@
   ],
   "used_sub_niches": [
     "Air Fryers (best size for families, easy cleaning, crispy results)",
-    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+    "Espresso and Coffee Machines (beginners, home baristas, milk frothers)"
   ],
   "agent_scores": {
     "1": 95,
@@ -2079,8 +2112,8 @@
     "5": 88,
     "6": 95,
     "7": 70,
-    "8": 88,
-    "9": 70,
+    "8": 72,
+    "9": 80,
     "10": 100
   }
 }
