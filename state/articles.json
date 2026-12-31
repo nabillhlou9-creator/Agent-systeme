@@ -424,6 +424,15 @@
       "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
       "query": "electric kettle",
       "date": "2026-12-31"
+    },
+    {
+      "slug": "smart-meat-thermometer-buying-guide-accuracy-connectivity-an",
+      "title": "Smart Meat Thermometer Buying Guide: Accuracy, Connectivity, and Value",
+      "description": "Discover the best smart meat thermometer for precise cooking. Learn about features, buying tips, and why it's essential for home chefs.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "query": "kitchen scale",
+      "date": "2026-12-31"
     }
   ]
 }
