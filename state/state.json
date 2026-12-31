@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -2114,6 +2114,38 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/fast-boiling-vs-temperaturecontrolled-electric-kettles.html",
       "slug": "fast-boiling-vs-temperaturecontrolled-electric-kettles",
       "query": "electric kettle"
+    },
+    {
+      "timestamp_utc": "2026-12-31 08:51 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Clear, well‑structured list with detailed specs, target users, and price ranges for relevant kitchen gadgets; strong buyer intent and readability, minor lack of comparative summary."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 80,
+          "pass": false,
+          "reason": "AI disclosure missing"
+        }
+      ],
+      "approved": false,
+      "status": "REJECTED",
+      "published_url": null,
+      "slug": null
     }
   ],
   "seen_signatures": [
@@ -2172,7 +2204,8 @@
     "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
     "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
     "Meal Prep Containers and Kitchen Organizers (BPA-free, stackable, freezer-safe)",
-    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)"
+    "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
+    "Food Processors and Stand Mixers (baking, chopping, dough)"
   ],
   "agent_scores": {
     "1": 95,
@@ -2182,7 +2215,7 @@
     "5": 90,
     "6": 90,
     "7": 70,
-    "8": 72,
+    "8": 88,
     "9": 80,
     "10": 100
   }
