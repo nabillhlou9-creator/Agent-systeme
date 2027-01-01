@@ -1,6 +1,6 @@
 {
   "system_version": "kitchen_niche_v5",
-  "next_project_index": 2,
+  "next_project_index": 0,
   "history": [
     {
       "timestamp_utc": "2026-12-22 17:35 UTC",
@@ -2310,6 +2310,39 @@
       "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/air-fryer-showdown-4lb-vs-8lb-models.html",
       "slug": "air-fryer-showdown-4lb-vs-8lb-models",
       "query": "air fryer"
+    },
+    {
+      "timestamp_utc": "2027-01-01 08:50 UTC",
+      "project_id": "p3_kitchen_lists",
+      "domain": "Top Kitchen Gadgets Lists",
+      "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
+      "agents": [
+        7,
+        8,
+        9
+      ],
+      "attempts": 2,
+      "votes": [
+        {
+          "agent_id": 8,
+          "role": "qa",
+          "score": 88,
+          "pass": true,
+          "reason": "Well-structured, detailed, buyer‑focused list of blenders with clear specs, pricing, and buying guide; fully relevant to the kitchen gadget sub‑niche."
+        },
+        {
+          "agent_id": 9,
+          "role": "compliance",
+          "score": 95,
+          "pass": true,
+          "reason": "Meets all compliance checks: includes AI disclosure, no false or medical claims, no fabricated statistics, no copyright issues."
+        }
+      ],
+      "approved": true,
+      "status": "APPROVED_3_OF_3",
+      "published_url": "https://nabillhlou9-creator.github.io/Agent-systeme/articles/top-kitchen-gadgets-lists.html",
+      "slug": "top-kitchen-gadgets-lists",
+      "query": "blender"
     }
   ],
   "seen_signatures": [
@@ -2365,10 +2398,12 @@
     "894997270e3294c5",
     "c27fbd98050f5d7a",
     "737caf6eae6174ae",
-    "f28eb14b7c764104"
+    "f28eb14b7c764104",
+    "403fd3daba69cc5a"
   ],
   "used_sub_niches": [
-    "Air Fryers (best size for families, easy cleaning, crispy results)"
+    "Air Fryers (best size for families, easy cleaning, crispy results)",
+    "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)"
   ],
   "agent_scores": {
     "1": 95,
@@ -2377,9 +2412,9 @@
     "4": 95,
     "5": 86,
     "6": 95,
-    "7": 70,
-    "8": 78,
-    "9": 55,
+    "7": 95,
+    "8": 88,
+    "9": 95,
     "10": 100
   }
 }
