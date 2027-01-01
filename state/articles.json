@@ -469,6 +469,15 @@
       "sub_niche": "Blenders (smoothies, crushing ice, quiet motors, budget vs premium)",
       "query": "blender",
       "date": "2027-01-01"
+    },
+    {
+      "slug": "the-ultimate-guide-to-buying-an-automatic-espresso-machine",
+      "title": "The Ultimate Guide to Buying an Automatic Espresso Machine",
+      "description": "Discover the best automatic espresso machine for beginners with key buying tips, maintenance advice, and budget options.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Espresso and Coffee Machines (beginners, home baristas, milk frothers)",
+      "query": "espresso machine",
+      "date": "2027-01-01"
     }
   ]
 }
