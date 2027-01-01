@@ -451,6 +451,15 @@
       "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
       "query": "slow cooker",
       "date": "2027-01-01"
+    },
+    {
+      "slug": "air-fryer-showdown-4lb-vs-8lb-models",
+      "title": "Air Fryer Showdown: 4‑lb vs 8‑lb Models",
+      "description": "Compare a 4‑lb and 8‑lb air fryer to find the best fit for family meals, easy cleaning, and crispy results.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Air Fryers (best size for families, easy cleaning, crispy results)",
+      "query": "air fryer",
+      "date": "2027-01-01"
     }
   ]
 }
