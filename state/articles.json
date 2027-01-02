@@ -496,6 +496,15 @@
       "sub_niche": "Electric Kettles and Toasters (fast boiling, temperature control, retro styles)",
       "query": "electric kettle",
       "date": "2027-01-01"
+    },
+    {
+      "slug": "the-ultimate-guide-to-choosing-the-best-food-processor-for-y",
+      "title": "The Ultimate Guide to Choosing the Best Food Processor for Your Kitchen",
+      "description": "Discover everything you need to know about selecting the perfect food processor, from power and capacity to cleaning ease and budget-friendly options.",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
+      "query": "food processor",
+      "date": "2027-01-02"
     }
   ]
 }
