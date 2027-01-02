@@ -523,6 +523,15 @@
       "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
       "query": "juicer",
       "date": "2027-01-02"
+    },
+    {
+      "slug": "slow-cooker-vs-multicooker-which-wins-for-weeknight-dinners",
+      "title": "Slow Cooker vs Multi‑Cooker: Which Wins for Weeknight Dinners",
+      "description": "Compare slow cookers and multi‑cookers for quick weeknight meals. Learn the pros, cons, and which appliance suits your cooking style.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Slow Cookers and Multi-Cookers (weeknight dinners, one-pot meals)",
+      "query": "slow cooker",
+      "date": "2027-01-02"
     }
   ]
 }
