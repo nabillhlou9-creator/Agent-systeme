@@ -505,6 +505,15 @@
       "sub_niche": "Food Processors and Stand Mixers (baking, chopping, dough)",
       "query": "food processor",
       "date": "2027-01-02"
+    },
+    {
+      "slug": "instant-read-vs-smart-meat-thermometer-which-is-best",
+      "title": "Instant-Read vs Smart Meat Thermometer: Which Is Best?",
+      "description": "Compare instant-read and smart meat thermometers to choose the right gadget for precise cooking, ease of use, and smart features.",
+      "project": "p2_kitchen_comparisons",
+      "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
+      "query": "kitchen scale",
+      "date": "2027-01-02"
     }
   ]
 }
