@@ -514,6 +514,15 @@
       "sub_niche": "Kitchen Scales and Smart Thermometers (baking accuracy, meat cooking)",
       "query": "kitchen scale",
       "date": "2027-01-02"
+    },
+    {
+      "slug": "the-ultimate-guide-to-cold-press-juicers-for-fresh-nutrientr",
+      "title": "The Ultimate Guide to Cold-Press Juicers for Fresh, Nutrient‑Rich Juice",
+      "description": "Discover everything you need to know about cold‑press juicers—from key features and cleaning tips to the best models for every budget. Make healthier drinks...",
+      "project": "p1_kitchen_guides",
+      "sub_niche": "Juicers and Soda Makers (fresh juice, sparkling water at home)",
+      "query": "juicer",
+      "date": "2027-01-02"
     }
   ]
 }
